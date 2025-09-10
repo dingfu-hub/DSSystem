@@ -1,0 +1,866 @@
+openapi: 3.0.3
+info:
+  title: 全球服装鞋类独立站 - 客户端前台系统API
+  description: |
+    客户端前台系统API文档，面向终端用户的电商功能接口
+    - 用户注册登录认证
+    - 商品浏览搜索购买
+    - 购物车订单管理
+    - 个人信息收藏管理
+    - 评价通知系统
+  version: 1.0.0
+  contact:
+    name: 客户端API支持团队
+    email: frontend-api@global-fashion.com
+
+servers:
+  - url: http://localhost:8080
+    description: 开发环境
+  - url: https://api.global-fashion.com
+    description: 生产环境
+
+security:
+  - BearerAuth: []
+
+paths:
+  # ==================== 用户认证模块 ====================
+  /api/users/register:
+    post:
+      tags: [用户认证]
+      summary: 用户注册
+      description: 新用户注册账号
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /api/users/login:
+    post:
+      tags: [用户认证]
+      summary: 用户登录
+      description: 用户登录系统获取访问令牌
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  # ==================== 商品浏览模块 ====================
+  /api/products:
+    get:
+      tags: [商品管理]
+      summary: 获取商品列表
+      description: 分页获取商品列表，支持筛选和排序
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: categoryId
+          in: query
+          schema:
+            type: integer
+        - name: brandId
+          in: query
+          schema:
+            type: integer
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [price_asc, price_desc, name_asc, name_desc, created_desc]
+      responses:
+        '200':
+          description: 商品列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPageResponse'
+
+  /api/products/{id}:
+    get:
+      tags: [商品管理]
+      summary: 获取商品详情
+      description: 根据商品ID获取商品详细信息
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 商品详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+
+  # ==================== 商品搜索模块 ====================
+  /api/search:
+    get:
+      tags: [商品搜索]
+      summary: 商品搜索
+      description: 根据关键词搜索商品，支持高级筛选
+      parameters:
+        - name: keyword
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: integer
+        - name: brandId
+          in: query
+          schema:
+            type: integer
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            default: relevance
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 搜索结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+
+  # ==================== 购物车模块 ====================
+  /api/cart:
+    get:
+      tags: [购物车管理]
+      summary: 获取购物车
+      description: 获取当前用户的购物车信息
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 购物车信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+
+  /api/cart/items:
+    post:
+      tags: [购物车管理]
+      summary: 添加商品到购物车
+      description: 将指定商品添加到购物车
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToCartRequest'
+      responses:
+        '200':
+          description: 添加成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+
+  /api/cart/items/{productId}:
+    put:
+      tags: [购物车管理]
+      summary: 更新购物车商品数量
+      description: 更新购物车中指定商品的数量
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+    delete:
+      tags: [购物车管理]
+      summary: 从购物车移除商品
+      description: 从购物车中移除指定商品
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 移除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+
+  # ==================== 订单模块 ====================
+  /api/orders:
+    get:
+      tags: [订单管理]
+      summary: 获取用户订单列表
+      description: 分页获取当前用户的订单列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+      responses:
+        '200':
+          description: 订单列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPageResponse'
+
+    post:
+      tags: [订单管理]
+      summary: 创建订单
+      description: 基于购物车商品创建新订单
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          description: 订单创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+
+  /api/orders/{id}:
+    get:
+      tags: [订单管理]
+      summary: 获取订单详情
+      description: 根据订单ID获取订单详细信息
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 订单详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+
+  # ==================== 收藏模块 ====================
+  /api/wishlist:
+    get:
+      tags: [收藏管理]
+      summary: 获取收藏列表
+      description: 获取当前用户的收藏商品列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: 收藏列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistPageResponse'
+
+  /api/wishlist/add:
+    post:
+      tags: [收藏管理]
+      summary: 添加收藏
+      description: 将指定商品添加到收藏
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToWishlistRequest'
+      responses:
+        '200':
+          description: 添加成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistResponse'
+
+  # ==================== 评价模块 ====================
+  /api/reviews:
+    post:
+      tags: [评价管理]
+      summary: 创建商品评价
+      description: 用户对购买的商品进行评价
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '200':
+          description: 评价创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+
+  /api/reviews/product/{productId}:
+    get:
+      tags: [评价管理]
+      summary: 获取商品评价列表
+      description: 分页获取指定商品的评价列表
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 评价列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPageResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # 基础响应结构
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        code:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    # 用户相关模型
+    UserRegisterRequest:
+      type: object
+      required: [email, password, firstName, lastName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+
+    UserLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatar:
+          type: string
+
+    # 商品相关模型
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        retailPrice:
+          type: number
+          format: decimal
+        stockQuantity:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        brand:
+          $ref: '#/components/schemas/Brand'
+
+    ProductPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+
+    ProductSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sku:
+          type: string
+        retailPrice:
+          type: number
+        thumbnail:
+          type: string
+
+    # 购物车相关模型
+    CartResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        totalAmount:
+          type: number
+          format: decimal
+        totalQuantity:
+          type: integer
+
+    CartItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        productImage:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+          format: decimal
+        totalPrice:
+          type: number
+          format: decimal
+        selected:
+          type: boolean
+
+    AddToCartRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          minimum: 1
+
+    UpdateCartItemRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+
+    # 订单相关模型
+    OrderCreateRequest:
+      type: object
+      required: [items, shippingAddress]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemRequest'
+        shippingAddress:
+          $ref: '#/components/schemas/Address'
+        remarks:
+          type: string
+
+    OrderItemRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+        price:
+          type: number
+          format: decimal
+
+    OrderResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+        totalAmount:
+          type: number
+          format: decimal
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    OrderPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    # 其他模型
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        code:
+          type: string
+
+    Brand:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+
+    Address:
+      type: object
+      required: [firstName, lastName, addressLine1, city, country]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        addressLine1:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        phone:
+          type: string
+
+    OrderStatus:
+      type: string
+      enum: [PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+
+    # 搜索响应
+    SearchResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        totalHits:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+
+    # 收藏相关
+    AddToWishlistRequest:
+      type: object
+      required: [targetType, targetId]
+      properties:
+        targetType:
+          type: string
+          enum: [PRODUCT]
+        targetId:
+          type: integer
+          format: int64
+        notes:
+          type: string
+
+    WishlistResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        targetType:
+          type: string
+        targetId:
+          type: integer
+          format: int64
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    WishlistPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/WishlistResponse'
+        totalElements:
+          type: integer
+          format: int64
+
+    # 评价相关
+    CreateReviewRequest:
+      type: object
+      required: [productId, rating, comment]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+
+    ReviewResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        rating:
+          type: integer
+        comment:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ReviewPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewResponse'
+        totalElements:
+          type: integer
+          format: int64
+
+  responses:
+    SuccessResponse:
+      description: 操作成功
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+
+tags:
+  - name: 用户认证
+    description: 用户注册、登录相关接口
+  - name: 商品管理
+    description: 商品浏览、详情查看接口
+  - name: 商品搜索
+    description: 商品搜索、筛选相关接口
+  - name: 购物车管理
+    description: 购物车操作相关接口
+  - name: 订单管理
+    description: 订单创建、查询相关接口
+  - name: 收藏管理
+    description: 商品收藏相关接口
+  - name: 评价管理
+    description: 商品评价相关接口
