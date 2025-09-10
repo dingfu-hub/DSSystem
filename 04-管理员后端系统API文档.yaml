@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: 全球服装鞋类独立站 - 管理员后端系统API
+  description: |
+    管理员后端系统API文档，面向系统管理员的管理功能接口
+    - 用户权限角色管理
+    - 商品品牌分类管理
+    - 订单支付库存管理
+    - A/B测试数据采集
+    - 系统监控运维管理
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: 开发环境
+
+security:
+  - BearerAuth: []
+
+paths:
+  # ==================== A/B测试管理模块 ====================
+  /api/admin/abtest:
+    get:
+      tags: [A/B测试管理]
+      summary: 获取A/B测试列表
+      description: 分页获取A/B测试实验列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: A/B测试列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+    post:
+      tags: [A/B测试管理]
+      summary: 创建A/B测试
+      description: 创建新的A/B测试实验
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateABTestRequest'
+      responses:
+        '200':
+          description: 创建成功
+
+  /api/admin/abtest/{testId}/start:
+    post:
+      tags: [A/B测试管理]
+      summary: 启动A/B测试
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 启动成功
+
+  # ==================== 数据采集管理模块 ====================
+  /api/admin/crawler/crawl/single:
+    post:
+      tags: [数据采集管理]
+      summary: 单个产品爬取
+      description: 爬取单个产品页面数据
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 爬取任务创建成功
+
+  /api/admin/crawler/crawl/batch:
+    post:
+      tags: [数据采集管理]
+      summary: 批量产品爬取
+      description: 批量爬取多个产品页面数据
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchCrawlRequest'
+      responses:
+        '200':
+          description: 批量爬取任务创建成功
+
+  # ==================== 权限管理模块 ====================
+  /api/admin/permissions:
+    get:
+      tags: [权限管理]
+      summary: 获取权限列表
+      description: 分页获取系统权限列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: 权限列表
+
+    post:
+      tags: [权限管理]
+      summary: 创建权限
+      description: 创建新的系统权限
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePermissionRequest'
+      responses:
+        '200':
+          description: 创建成功
+
+  # ==================== 角色管理模块 ====================
+  /api/admin/roles:
+    get:
+      tags: [角色管理]
+      summary: 获取角色列表
+      description: 分页获取系统角色列表
+      responses:
+        '200':
+          description: 角色列表
+
+    post:
+      tags: [角色管理]
+      summary: 创建角色
+      description: 创建新的系统角色
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoleRequest'
+      responses:
+        '200':
+          description: 创建成功
+
+  # ==================== 商品管理模块 ====================
+  /api/products:
+    post:
+      tags: [商品管理]
+      summary: 创建商品
+      description: 创建新的商品
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: 创建成功
+
+  /api/products/{id}:
+    put:
+      tags: [商品管理]
+      summary: 更新商品
+      description: 更新现有商品信息
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 更新成功
+
+    delete:
+      tags: [商品管理]
+      summary: 删除商品
+      description: 删除指定商品
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 删除成功
+
+  # ==================== 库存管理模块 ====================
+  /api/inventory/operations:
+    post:
+      tags: [库存管理]
+      summary: 执行库存操作
+      description: 执行单个库存操作（入库、出库、调整等）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryOperationRequest'
+      responses:
+        '200':
+          description: 操作成功
+
+  /api/inventory/low-stock:
+    get:
+      tags: [库存管理]
+      summary: 获取低库存商品列表
+      description: 获取库存不足的商品列表
+      responses:
+        '200':
+          description: 低库存商品列表
+
+  # ==================== 订单管理模块 ====================
+  /api/orders/admin/all:
+    get:
+      tags: [订单管理]
+      summary: 获取所有订单
+      description: 获取所有订单列表（管理员功能）
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: 订单列表
+
+  # ==================== 系统管理模块 ====================
+  /api/system/health:
+    get:
+      tags: [系统管理]
+      summary: 系统健康检查
+      description: 检查系统是否正常运行
+      responses:
+        '200':
+          description: 系统状态信息
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        code:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+
+    CreateABTestRequest:
+      type: object
+      required: [name, description, trafficAllocation]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        trafficAllocation:
+          type: number
+          format: double
+
+    BatchCrawlRequest:
+      type: object
+      required: [urls, taskName]
+      properties:
+        urls:
+          type: array
+          items:
+            type: string
+        taskName:
+          type: string
+
+    CreatePermissionRequest:
+      type: object
+      required: [name, code, permissionType]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        permissionType:
+          type: string
+          enum: [MENU, BUTTON, API]
+
+    CreateRoleRequest:
+      type: object
+      required: [name, code]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+
+    CreateProductRequest:
+      type: object
+      required: [name, sku, categoryId, retailPrice]
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        categoryId:
+          type: integer
+          format: int64
+        retailPrice:
+          type: number
+          format: decimal
+        stockQuantity:
+          type: integer
+
+    InventoryOperationRequest:
+      type: object
+      required: [productId, operationType, quantity]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        operationType:
+          type: string
+          enum: [STOCK_IN, STOCK_OUT, ADJUSTMENT]
+        quantity:
+          type: integer
+        businessNo:
+          type: string
+        remark:
+          type: string
+
+tags:
+  - name: A/B测试管理
+    description: A/B测试实验管理相关接口
+  - name: 数据采集管理
+    description: 爬虫数据采集相关接口
+  - name: 权限管理
+    description: 系统权限管理相关接口
+  - name: 角色管理
+    description: 系统角色管理相关接口
+  - name: 商品管理
+    description: 商品创建、更新、删除接口
+  - name: 库存管理
+    description: 库存操作管理相关接口
+  - name: 订单管理
+    description: 订单管理相关接口
+  - name: 系统管理
+    description: 系统监控管理相关接口
