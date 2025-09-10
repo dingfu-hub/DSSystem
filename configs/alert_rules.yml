@@ -1,0 +1,125 @@
+groups:
+- name: fashion-ecommerce-alerts
+  rules:
+  
+  # 应用健康度告警
+  - alert: ApplicationDown
+    expr: up{job="fashion-backend"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "后端应用服务下线"
+      description: "后端应用 {{ $labels.instance }} 已下线超过 1 分钟"
+      
+  - alert: HighErrorRate
+    expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.1
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "高错误率告警"
+      description: "应用错误率超过 10%，当前值：{{ $value | humanizePercentage }}"
+      
+  - alert: HighResponseTime
+    expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "响应时间过高"
+      description: "95% 的请求响应时间超过 2 秒，当前值：{{ $value }}s"
+      
+  # 系统资源告警
+  - alert: HighCpuUsage
+    expr: rate(process_cpu_seconds_total[5m]) * 100 > 80
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "CPU使用率过高"
+      description: "CPU使用率超过80%，当前值：{{ $value }}%"
+      
+  - alert: HighMemoryUsage
+    expr: (jvm_memory_used_bytes / jvm_memory_max_bytes) * 100 > 85
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "内存使用率过高"
+      description: "JVM内存使用率超过85%，当前值：{{ $value }}%"
+      
+  - alert: LowDiskSpace
+    expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 10
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "磁盘空间不足"
+      description: "磁盘可用空间小于10%，当前值：{{ $value }}%"
+      
+  # 数据库告警
+  - alert: DatabaseDown
+    expr: up{job="postgres-exporter"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "数据库服务下线"
+      description: "PostgreSQL数据库服务不可用"
+      
+  - alert: HighDatabaseConnections
+    expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "数据库连接数过高"
+      description: "数据库连接数超过最大连接数的80%"
+      
+  # Elasticsearch告警
+  - alert: ElasticsearchDown
+    expr: up{job="elasticsearch"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Elasticsearch服务下线"
+      description: "Elasticsearch服务不可用"
+      
+  - alert: ElasticsearchHighHeapUsage
+    expr: elasticsearch_jvm_memory_used_bytes{area="heap"} / elasticsearch_jvm_memory_max_bytes{area="heap"} > 0.9
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Elasticsearch堆内存使用率过高"
+      description: "Elasticsearch堆内存使用率超过90%"
+      
+  # 业务指标告警
+  - alert: HighOrderFailureRate
+    expr: rate(orders_failed_total[10m]) / rate(orders_total[10m]) > 0.05
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "订单失败率过高"
+      description: "订单失败率超过5%，请检查支付系统和库存系统"
+      
+  - alert: LowSearchPerformance
+    expr: histogram_quantile(0.95, rate(search_duration_seconds_bucket[5m])) > 3
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "搜索性能下降"
+      description: "搜索响应时间95分位数超过3秒"
+      
+  - alert: HighPaymentFailureRate
+    expr: rate(payments_failed_total[10m]) / rate(payments_total[10m]) > 0.03
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "支付失败率过高"
+      description: "支付失败率超过3%，请立即检查支付网关连接"

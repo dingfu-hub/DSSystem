@@ -1,0 +1,48 @@
+{
+    "folders": [
+        {
+            "name": "🌍 Global Fashion Store",
+            "path": "."
+        },
+        {
+            "name": "📱 Frontend",
+            "path": "./frontend"
+        },
+        {
+            "name": "⚙️ Backend",
+            "path": "./backend"
+        },
+        {
+            "name": "🐳 Docker Configs",
+            "path": "./configs"
+        },
+        {
+            "name": "📝 Documentation",
+            "path": "./docs"
+        }
+    ],
+    "settings": {
+        "java.configuration.workspaceCacheLimit": 90,
+        "java.import.maven.enabled": true,
+        "java.import.gradle.enabled": false,
+        "maven.view": "hierarchical",
+        "files.exclude": {
+            "**/node_modules": true,
+            "**/target": true,
+            "**/.git": true,
+            "**/.classpath": true,
+            "**/.project": true,
+            "**/.settings": true,
+            "**/.factorypath": true
+        }
+    },
+    "extensions": {
+        "recommendations": [
+            "vscjava.vscode-java-pack",
+            "pivotal.vscode-spring-boot",
+            "vmware.vscode-spring-boot-dashboard",
+            "redhat.vscode-yaml",
+            "ms-vscode.vscode-json"
+        ]
+    }
+}

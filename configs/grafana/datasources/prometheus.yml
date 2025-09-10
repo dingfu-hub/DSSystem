@@ -1,0 +1,78 @@
+# Grafana数据源配置 - Prometheus
+# Global Fashion Store 监控数据源
+
+apiVersion: 1
+
+datasources:
+  # Prometheus主数据源
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    uid: prometheus-uid
+    basicAuth: false
+    withCredentials: false
+    jsonData:
+      # 查询超时时间
+      timeInterval: "5s"
+      # HTTP方法
+      httpMethod: POST
+      # 保持Cookies
+      keepCookies: []
+      # 自定义查询参数
+      customQueryParameters: ""
+      # 缓存级别：0=不缓存，1=低缓存，2=中等缓存，3=高缓存
+      cacheLevel: 2
+      # 增量查询
+      incrementalQuerying: true
+      # 禁用指标查找
+      disableMetricsLookup: false
+      # 示例查询
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: jaeger-uid
+          url: "http://jaeger:16686/trace/${__value.raw}"
+    secureJsonData: {}
+    version: 1
+    editable: true
+    
+  # Loki日志数据源 (可选)
+  - name: Loki
+    type: loki
+    access: proxy  
+    url: http://loki:3100
+    uid: loki-uid
+    basicAuth: false
+    withCredentials: false
+    jsonData:
+      # 最大查询行数
+      maxLines: 1000
+      # 默认时间范围
+      defaultRegion: "us-east-1"
+    secureJsonData: {}
+    version: 1
+    editable: true
+
+  # Jaeger链路追踪数据源 (可选)
+  - name: Jaeger
+    type: jaeger
+    access: proxy
+    url: http://jaeger:14268  
+    uid: jaeger-uid
+    basicAuth: false
+    withCredentials: false
+    jsonData:
+      # Jaeger UI地址
+      tracesToLogs:
+        datasourceUid: loki-uid
+        tags: [{ key: 'service', value: 'global-fashion' }]
+        mappedTags: [{ key: 'service_name', value: 'service' }]
+        mapTagNamesEnabled: true
+        spanStartTimeShift: '-1h'
+        spanEndTimeShift: '1h'
+        filterByTraceID: true
+        filterBySpanID: false
+    secureJsonData: {}
+    version: 1
+    editable: true

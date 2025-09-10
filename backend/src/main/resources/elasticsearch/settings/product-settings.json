@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "number_of_shards": 3,
+    "number_of_replicas": 1,
+    "refresh_interval": "1s",
+    "max_result_window": 10000,
+    "analysis": {
+      "analyzer": {
+        "ik_max_word": {
+          "type": "ik_max_word"
+        },
+        "ik_smart": {
+          "type": "ik_smart"
+        },
+        "pinyin_analyzer": {
+          "tokenizer": "pinyin_tokenizer"
+        },
+        "standard_analyzer": {
+          "type": "standard",
+          "stopwords": "_english_"
+        }
+      },
+      "tokenizer": {
+        "pinyin_tokenizer": {
+          "type": "pinyin",
+          "keep_first_letter": true,
+          "keep_separate_first_letter": false,
+          "keep_full_pinyin": true,
+          "keep_original": true,
+          "limit_first_letter_length": 16,
+          "lowercase": true,
+          "remove_duplicated_term": true
+        }
+      },
+      "filter": {
+        "edge_ngram_filter": {
+          "type": "edge_ngram",
+          "min_gram": 2,
+          "max_gram": 20
+        },
+        "synonym_filter": {
+          "type": "synonym",
+          "synonyms": [
+            "衬衫,shirt",
+            "裤子,pants,trousers",
+            "鞋子,shoes",
+            "连衣裙,dress",
+            "外套,jacket,coat"
+          ]
+        }
+      }
+    }
+  }
+}

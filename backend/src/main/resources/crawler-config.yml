@@ -1,0 +1,50 @@
+# 数据采集系统配置
+app:
+  crawler:
+    # 是否启用爬虫功能
+    enabled: true
+    
+    # Selenium配置
+    selenium:
+      headless: true
+      driver-path: # 如果ChromeDriver不在PATH中，在此指定路径
+      page-load-timeout: 30
+      element-wait-timeout: 10
+    
+    # 请求延迟配置
+    request-delay:
+      min: 1000
+      max: 5000
+    
+    # 并发配置
+    concurrency:
+      max-tasks: 5
+      max-concurrent-crawls: 3
+    
+    # 用户代理配置
+    user-agent:
+      randomize: true
+      custom-agents:
+        - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+
+  # 定时任务配置
+  scheduler:
+    crawler:
+      enabled: true
+
+# 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics,prometheus"
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true

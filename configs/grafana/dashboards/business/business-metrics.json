@@ -1,0 +1,385 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Global Fashion Store - 业务指标监控",
+    "tags": ["global-fashion", "business", "metrics"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "实时订单量",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(orders_created_total[1m]) * 60",
+            "legendFormat": "订单/分钟"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 5},
+                {"color": "green", "value": 10}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "支付成功率",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(payments_successful_total[5m]) / rate(payments_total[5m]) * 100",
+            "legendFormat": "成功率 %"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 85},
+                {"color": "green", "value": 95}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "用户注册量",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "increase(user_registrations_total[1h])",
+            "legendFormat": "新用户/小时"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0}
+      },
+      {
+        "id": 4,
+        "title": "活跃用户数",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "active_users_current",
+            "legendFormat": "在线用户"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "continuous-GrYlRd"
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0}
+      },
+      {
+        "id": 5,
+        "title": "订单趋势 (24小时)",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(orders_created_total[5m]) * 300",
+            "legendFormat": "订单创建"
+          },
+          {
+            "expr": "rate(orders_completed_total[5m]) * 300",
+            "legendFormat": "订单完成"
+          },
+          {
+            "expr": "rate(orders_cancelled_total[5m]) * 300",
+            "legendFormat": "订单取消"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6}
+      },
+      {
+        "id": 6,
+        "title": "收入趋势 (24小时)",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(revenue_total[5m]) * 300",
+            "legendFormat": "收入/5分钟"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            },
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6}
+      },
+      {
+        "id": 7,
+        "title": "热门商品分类",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "topk(10, sum by (category) (rate(product_views_total[1h])))",
+            "legendFormat": "{{ category }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "hideFrom": {
+                "legend": false,
+                "tooltip": false,
+                "vis": false
+              }
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 14}
+      },
+      {
+        "id": 8,
+        "title": "搜索热词 Top 10",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "topk(10, sum by (keyword) (rate(search_queries_total[1h])))",
+            "legendFormat": "{{ keyword }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short"
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 14}
+      },
+      {
+        "id": 9,
+        "title": "用户行为分析",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(page_views_total[5m]) * 300",
+            "legendFormat": "页面浏览"
+          },
+          {
+            "expr": "rate(product_clicks_total[5m]) * 300",
+            "legendFormat": "商品点击"
+          },
+          {
+            "expr": "rate(cart_additions_total[5m]) * 300",
+            "legendFormat": "加购物车"
+          },
+          {
+            "expr": "rate(checkout_starts_total[5m]) * 300",
+            "legendFormat": "开始结账"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14}
+      },
+      {
+        "id": 10,
+        "title": "转化漏斗分析",
+        "type": "bargauge",
+        "targets": [
+          {
+            "expr": "rate(page_views_total[1h])",
+            "legendFormat": "页面浏览"
+          },
+          {
+            "expr": "rate(product_views_total[1h])",
+            "legendFormat": "商品浏览"
+          },
+          {
+            "expr": "rate(cart_additions_total[1h])",
+            "legendFormat": "加入购物车"
+          },
+          {
+            "expr": "rate(checkout_starts_total[1h])",
+            "legendFormat": "开始结账"
+          },
+          {
+            "expr": "rate(orders_completed_total[1h])",
+            "legendFormat": "完成订单"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "continuous-GrYlRd"
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 22}
+      },
+      {
+        "id": 11,
+        "title": "地域分布",
+        "type": "geomap",
+        "targets": [
+          {
+            "expr": "sum by (country) (rate(orders_total[1h]))",
+            "legendFormat": "{{ country }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "hideFrom": {
+                "legend": false,
+                "tooltip": false,
+                "vis": false
+              }
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 22}
+      },
+      {
+        "id": 12,
+        "title": "A/B测试效果",
+        "type": "timeseries",
+        "targets": [
+          {
+            "expr": "rate(ab_test_conversions_total{group=\"control\"}[5m]) * 300",
+            "legendFormat": "对照组转化"
+          },
+          {
+            "expr": "rate(ab_test_conversions_total{group=\"treatment\"}[5m]) * 300",
+            "legendFormat": "实验组转化"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth"
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 22}
+      },
+      {
+        "id": 13,
+        "title": "库存预警",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "topk(20, product_stock_quantity < 10 and product_stock_quantity > 0)",
+            "legendFormat": "{{ product_name }}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 5},
+                {"color": "green", "value": 10}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 30}
+      },
+      {
+        "id": 14,
+        "title": "客服工单统计",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "support_tickets_open",
+            "legendFormat": "待处理工单"
+          },
+          {
+            "expr": "rate(support_tickets_resolved_total[1h]) * 3600",
+            "legendFormat": "每小时解决"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "color": {
+              "mode": "thresholds"
+            }
+          }
+        },
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 30}
+      }
+    ],
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "refresh": "30s",
+    "templating": {
+      "list": [
+        {
+          "name": "interval",
+          "type": "interval",
+          "query": "1m,5m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+          "current": {
+            "value": "5m",
+            "text": "5m"
+          }
+        }
+      ]
+    }
+  }
+}

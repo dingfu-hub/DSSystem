@@ -1,0 +1,111 @@
+{
+  "common": {
+    "siteName": "全球时尚商城",
+    "siteDescription": "支持ToB和ToC双业务模式的全球服装鞋类平台",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "confirm": "确认",
+    "cancel": "取消",
+    "save": "保存",
+    "edit": "编辑",
+    "delete": "删除",
+    "search": "搜索",
+    "filter": "筛选",
+    "sort": "排序",
+    "more": "更多"
+  },
+  "nav": {
+    "home": "首页",
+    "products": "产品",
+    "categories": "分类",
+    "about": "关于我们",
+    "contact": "联系我们",
+    "login": "登录",
+    "register": "注册",
+    "profile": "个人中心",
+    "cart": "购物车",
+    "orders": "订单"
+  },
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "logout": "退出",
+    "email": "邮箱",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "firstName": "名",
+    "lastName": "姓",
+    "phone": "手机号",
+    "forgotPassword": "忘记密码？",
+    "rememberMe": "记住我"
+  },
+  "home": {
+    "hero": {
+      "title": "全球精选<br>服装品牌",
+      "subtitle": "为全球企业和个人客户提供优质服装解决方案，<br>从商务正装到休闲时尚，满足您的每一种需求。",
+      "browseCatalog": "立即购买",
+      "learnMore": "了解更多",
+      "searchPlaceholder": "搜索商品、品牌或分类...",
+      "addToCart": "添加到购物车",
+      "globalCustomers": "全球客户",
+      "countries": "国家地区",
+      "satisfaction": "满意度"
+    },
+    "categories": {
+      "title": "热门分类",
+      "subtitle": "为不同场景和需求精选的服装系列",
+      "business": "商务正装",
+      "casual": "休闲服装",
+      "sports": "运动装备",
+      "accessories": "时尚配饰",
+      "children": "童装系列",
+      "custom": "定制服务",
+      "products": "商品"
+    },
+    "features": {
+      "title": "企业优势",
+      "globalShipping": {
+        "title": "全球配送",
+        "description": "支持全球180+国家地区，专业物流团队，确保商品安全快速送达"
+      },
+      "qualityAssurance": {
+        "title": "品质保障",
+        "description": "100%正品保证，严格质检流程，7天无理由退换，让您购物无忧"
+      },
+      "aiRecommendation": {
+        "title": "AI智能推荐",
+        "description": "基于大数据分析和AI算法，为您推荐最适合的商品和搭配方案"
+      },
+      "professionalCustomization": {
+        "title": "专业定制",
+        "description": "提供个人和企业定制服务，专业设计团队，满足您的个性化需求"
+      }
+    },
+    "products": {
+      "featured": "精选商品",
+      "businessSuit": "经典商务套装",
+      "casualShirt": "时尚休闲衬衫",
+      "sportsSuit": "专业运动套装",
+      "businessCoat": "高端商务外套",
+      "hotSale": "热销",
+      "newProduct": "新品",
+      "limitedTime": "限时",
+      "rating": "评分",
+      "reviews": "评价"
+    },
+    "quickFilters": {
+      "newArrivals": "新品上架",
+      "hotSales": "热销推荐",
+      "limitedOffers": "限时优惠",
+      "brandSelection": "品牌精选"
+    }
+  },
+  "footer": {
+    "quickLinks": "快速链接",
+    "contact": "联系方式",
+    "allRightsReserved": "版权所有。",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
+  }
+}

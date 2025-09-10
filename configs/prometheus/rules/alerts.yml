@@ -1,0 +1,125 @@
+# Prometheus告警规则配置
+# Global Fashion Store 监控告警规则
+
+groups:
+  # 应用服务告警
+  - name: application_alerts
+    rules:
+      # 应用服务下线告警
+      - alert: ApplicationDown
+        expr: up{job="global-fashion-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Global Fashion应用服务下线"
+          description: "应用服务 {{ $labels.instance }} 已下线超过1分钟"
+
+      # 高响应时间告警
+      - alert: HighResponseTime
+        expr: http_request_duration_seconds{quantile="0.95"} > 2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "应用响应时间过高"
+          description: "95%请求响应时间超过2秒，当前值: {{ $value }}秒"
+
+      # 高错误率告警
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "应用错误率过高"
+          description: "5xx错误率超过10%，当前值: {{ $value | humanizePercentage }}"
+
+  # 系统资源告警
+  - name: system_alerts
+    rules:
+      # CPU使用率告警
+      - alert: HighCpuUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU使用率过高"
+          description: "实例 {{ $labels.instance }} CPU使用率超过80%，当前值: {{ $value }}%"
+
+      # 内存使用率告警
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存使用率过高"
+          description: "实例 {{ $labels.instance }} 内存使用率超过85%，当前值: {{ $value }}%"
+
+      # 磁盘使用率告警
+      - alert: HighDiskUsage
+        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "磁盘使用率过高"
+          description: "实例 {{ $labels.instance }} 磁盘使用率超过90%，当前值: {{ $value }}%"
+
+  # 数据库告警
+  - name: database_alerts
+    rules:
+      # PostgreSQL连接数告警
+      - alert: PostgreSQLHighConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL连接数过高"
+          description: "PostgreSQL连接数使用率超过80%，当前值: {{ $value }}%"
+
+      # Redis内存使用率告警
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis内存使用率过高"
+          description: "Redis内存使用率超过90%，当前值: {{ $value }}%"
+
+  # 业务指标告警
+  - name: business_alerts
+    rules:
+      # 订单处理异常告警
+      - alert: HighOrderProcessingErrors
+        expr: rate(order_processing_errors_total[5m]) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "订单处理错误率过高"
+          description: "订单处理错误率超过5%，当前值: {{ $value | humanizePercentage }}"
+
+      # 支付失败率告警
+      - alert: HighPaymentFailureRate
+        expr: rate(payment_failures_total[5m]) / rate(payment_attempts_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "支付失败率过高"
+          description: "支付失败率超过10%，当前值: {{ $value | humanizePercentage }}"
+
+      # 搜索响应时间告警
+      - alert: SlowSearchResponse
+        expr: search_request_duration_seconds{quantile="0.95"} > 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "搜索响应时间过慢"
+          description: "95%搜索请求响应时间超过1秒，当前值: {{ $value }}秒"

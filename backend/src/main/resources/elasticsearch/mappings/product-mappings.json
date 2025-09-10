@@ -1,0 +1,265 @@
+{
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "long"
+      },
+      "name": {
+        "type": "text",
+        "analyzer": "ik_max_word",
+        "search_analyzer": "ik_smart",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          },
+          "pinyin": {
+            "type": "text",
+            "analyzer": "pinyin_analyzer"
+          },
+          "suggest": {
+            "type": "completion",
+            "analyzer": "ik_max_word"
+          }
+        }
+      },
+      "description": {
+        "type": "text",
+        "analyzer": "ik_max_word",
+        "search_analyzer": "ik_smart",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 512
+          }
+        }
+      },
+      "brand": {
+        "type": "nested",
+        "properties": {
+          "id": {
+            "type": "long"
+          },
+          "name": {
+            "type": "text",
+            "analyzer": "ik_max_word",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 256
+              },
+              "pinyin": {
+                "type": "text",
+                "analyzer": "pinyin_analyzer"
+              }
+            }
+          },
+          "englishName": {
+            "type": "text",
+            "analyzer": "standard",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 256
+              }
+            }
+          }
+        }
+      },
+      "category": {
+        "type": "nested",
+        "properties": {
+          "id": {
+            "type": "long"
+          },
+          "name": {
+            "type": "text",
+            "analyzer": "ik_max_word",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 256
+              }
+            }
+          },
+          "path": {
+            "type": "keyword"
+          },
+          "level": {
+            "type": "integer"
+          }
+        }
+      },
+      "retailPrice": {
+        "type": "double"
+      },
+      "wholesalePrice": {
+        "type": "double"
+      },
+      "originalPrice": {
+        "type": "double"
+      },
+      "currency": {
+        "type": "keyword"
+      },
+      "stockQuantity": {
+        "type": "integer"
+      },
+      "salesCount": {
+        "type": "long"
+      },
+      "averageRating": {
+        "type": "float"
+      },
+      "reviewCount": {
+        "type": "long"
+      },
+      "tags": {
+        "type": "text",
+        "analyzer": "ik_max_word",
+        "fields": {
+          "keyword": {
+            "type": "keyword"
+          }
+        }
+      },
+      "colors": {
+        "type": "nested",
+        "properties": {
+          "name": {
+            "type": "keyword"
+          },
+          "code": {
+            "type": "keyword"
+          },
+          "image": {
+            "type": "keyword"
+          }
+        }
+      },
+      "sizes": {
+        "type": "nested",
+        "properties": {
+          "name": {
+            "type": "keyword"
+          },
+          "value": {
+            "type": "keyword"
+          },
+          "stockQuantity": {
+            "type": "integer"
+          }
+        }
+      },
+      "specifications": {
+        "type": "object",
+        "dynamic": true,
+        "properties": {
+          "material": {
+            "type": "text",
+            "analyzer": "ik_max_word",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "origin": {
+            "type": "keyword"
+          },
+          "season": {
+            "type": "keyword"
+          },
+          "gender": {
+            "type": "keyword"
+          },
+          "ageGroup": {
+            "type": "keyword"
+          }
+        }
+      },
+      "images": {
+        "type": "keyword",
+        "index": false
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "isNew": {
+        "type": "boolean"
+      },
+      "isHot": {
+        "type": "boolean"
+      },
+      "isRecommended": {
+        "type": "boolean"
+      },
+      "weight": {
+        "type": "double"
+      },
+      "dimensions": {
+        "type": "object",
+        "properties": {
+          "length": {
+            "type": "double"
+          },
+          "width": {
+            "type": "double"
+          },
+          "height": {
+            "type": "double"
+          }
+        }
+      },
+      "seoTitle": {
+        "type": "text",
+        "analyzer": "standard",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "seoDescription": {
+        "type": "text",
+        "analyzer": "standard"
+      },
+      "seoKeywords": {
+        "type": "text",
+        "analyzer": "comma"
+      },
+      "location": {
+        "type": "geo_point"
+      },
+      "createdAt": {
+        "type": "date",
+        "format": "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd'T'HH:mm:ss.SSS'Z'||epoch_millis"
+      },
+      "updatedAt": {
+        "type": "date",
+        "format": "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd'T'HH:mm:ss.SSS'Z'||epoch_millis"
+      },
+      "publishedAt": {
+        "type": "date",
+        "format": "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd'T'HH:mm:ss.SSS'Z'||epoch_millis"
+      },
+      "discountPercentage": {
+        "type": "float"
+      },
+      "promotionEndTime": {
+        "type": "date",
+        "format": "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd'T'HH:mm:ss.SSS'Z'||epoch_millis"
+      },
+      "searchBoost": {
+        "type": "float"
+      },
+      "categoryBoost": {
+        "type": "float"
+      },
+      "brandBoost": {
+        "type": "float"
+      }
+    }
+  }
+}

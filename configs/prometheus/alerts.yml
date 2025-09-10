@@ -1,0 +1,180 @@
+# Prometheus告警规则配置
+# Global Fashion Store 基础监控告警规则
+
+groups:
+  # 应用基础告警
+  - name: application_alerts
+    rules:
+      # 应用服务下线告警
+      - alert: ApplicationDown
+        expr: up{job="global-fashion-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Global Fashion应用服务下线"
+          description: "应用服务 {{ $labels.instance }} 已下线超过1分钟"
+
+      # 高响应时间告警
+      - alert: HighResponseTime
+        expr: http_request_duration_seconds{quantile="0.95"} > 2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "应用响应时间过高"
+          description: "95%请求响应时间超过2秒，当前值: {{ $value }}秒"
+
+  # 系统资源告警
+  - name: system_alerts
+    rules:
+      # CPU使用率告警
+      - alert: HighCpuUsage
+        expr: process_cpu_usage{job="global-fashion-backend"} > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU使用率过高"
+          description: "CPU使用率超过80%，当前值: {{ $value | humanizePercentage }}"
+          
+      # 内存使用率告警
+      - alert: HighMemoryUsage
+        expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM堆内存使用率过高"
+          description: "堆内存使用率超过85%，当前值: {{ $value | humanizePercentage }}"
+          
+      # 数据库连接池告警
+      - alert: DatabaseConnectionPoolExhausted
+        expr: hikaricp_connections_active / hikaricp_connections_max > 0.9
+        for: 2m
+        labels:
+          severity: critical
+          service: global-fashion
+        annotations:
+          summary: "数据库连接池即将耗尽"
+          description: "数据库连接池使用率超过90%，当前活跃连接: {{ $value }}"
+          
+      # 磁盘空间告警
+      - alert: DiskSpaceUsageHigh
+        expr: (node_filesystem_size_bytes - node_filesystem_free_bytes) / node_filesystem_size_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: global-fashion
+        annotations:
+          summary: "磁盘空间使用率过高"
+          description: "磁盘使用率超过80%，设备: {{ $labels.device }}"
+          
+      # Redis连接告警
+      - alert: RedisConnectionFailed
+        expr: redis_connected_clients == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: global-fashion
+        annotations:
+          summary: "Redis连接失败"
+          description: "Redis服务器无法连接"
+          
+  - name: business-metrics-alerts
+    rules:
+      # 订单量异常下降
+      - alert: OrderRateDropped
+        expr: rate(orders_created_total[1h]) < 0.5 * rate(orders_created_total[1h] offset 1d)
+        for: 10m
+        labels:
+          severity: warning
+          service: global-fashion
+          type: business
+        annotations:
+          summary: "订单创建量异常下降"
+          description: "过去1小时订单创建量比昨天同期下降50%以上"
+          
+      # 支付失败率过高
+      - alert: PaymentFailureRateHigh
+        expr: rate(payments_failed_total[5m]) / rate(payments_total[5m]) > 0.1
+        for: 3m
+        labels:
+          severity: critical
+          service: global-fashion
+          type: business
+        annotations:
+          summary: "支付失败率过高"
+          description: "支付失败率超过10%，当前值: {{ $value | humanizePercentage }}"
+          
+      # 搜索失败率过高
+      - alert: SearchFailureRateHigh
+        expr: rate(search_requests_failed_total[5m]) / rate(search_requests_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          service: global-fashion
+          type: business
+        annotations:
+          summary: "搜索失败率过高"
+          description: "搜索失败率超过5%，当前值: {{ $value | humanizePercentage }}"
+          
+      # 用户注册量异常
+      - alert: UserRegistrationDropped
+        expr: rate(user_registrations_total[2h]) < 0.3 * rate(user_registrations_total[2h] offset 1d)
+        for: 15m
+        labels:
+          severity: info
+          service: global-fashion
+          type: business
+        annotations:
+          summary: "用户注册量异常下降"
+          description: "过去2小时用户注册量比昨天同期下降70%以上"
+          
+  - name: elasticsearch-alerts
+    rules:
+      # Elasticsearch集群健康状态
+      - alert: ElasticsearchClusterNotHealthy
+        expr: elasticsearch_cluster_health_status{color="red"} == 1
+        for: 2m
+        labels:
+          severity: critical
+          service: elasticsearch
+        annotations:
+          summary: "Elasticsearch集群状态异常"
+          description: "Elasticsearch集群状态为red，存在不可用的分片"
+          
+      # Elasticsearch磁盘使用率
+      - alert: ElasticsearchDiskUsageHigh
+        expr: elasticsearch_filesystem_data_used_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: elasticsearch
+        annotations:
+          summary: "Elasticsearch磁盘使用率过高"
+          description: "磁盘使用率超过85%，当前值: {{ $value }}%"
+          
+  - name: kafka-alerts
+    rules:
+      # Kafka消费者延迟
+      - alert: KafkaConsumerLag
+        expr: kafka_consumer_lag_sum > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: kafka
+        annotations:
+          summary: "Kafka消费者延迟过高"
+          description: "消费者延迟超过1000条消息，当前值: {{ $value }}"
+          
+      # Kafka生产者错误率
+      - alert: KafkaProducerErrorRate
+        expr: rate(kafka_producer_record_error_rate[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          service: kafka
+        annotations:
+          summary: "Kafka生产者错误率过高"
+          description: "生产者错误率超过1%，当前值: {{ $value | humanizePercentage }}"

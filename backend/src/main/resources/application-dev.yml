@@ -1,0 +1,180 @@
+# 开发环境配置
+server:
+  port: 8081
+  
+# JWT配置
+app:
+  jwt:
+    secret: globalfashion-store-jwt-secret-key-for-development-environment-must-be-at-least-256-bits
+    access-token-expiration: 1  # 访问令牌过期时间（小时）
+    refresh-token-expiration: 7  # 刷新令牌过期时间（天）
+  
+  # AI翻译配置
+  translation:
+    default-provider: doubao
+    doubao:
+      api-key: ${DOUBAO_API_KEY:demo-key}
+      api-url: https://ark.cn-beijing.volces.com/api/v3
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:demo-key}
+      api-url: https://api.deepseek.com/v1
+    tongyi:
+      api-key: ${TONGYI_API_KEY:demo-key}
+      api-url: https://dashscope.aliyuncs.com/api/v1
+    supported-languages:
+      - en
+      - zh
+      - zh-cn
+      - zh-tw
+      - ja
+      - ko
+      - es
+      - fr
+      - de
+      - it
+      - pt
+      - ru
+      - ar
+  
+  # 产品采集配置
+  collection:
+    batch-size: 50
+    max-concurrent: 5
+    request-delay: 2000
+    retry-attempts: 3
+    timeout: 30000
+    supported-platforms:
+      - taobao
+      - tmall
+      - 1688
+      - pinduoduo
+      - amazon
+      - aliexpress
+    # Selenium配置
+    selenium:
+      headless: true
+      window-size: "1920,1080"
+      page-load-timeout: 30
+      implicit-wait: 10
+      chrome-driver-path: ${CHROME_DRIVER_PATH:}
+    # 反爬虫配置
+    anti-crawler:
+      enable-proxy: false
+      proxy-pool:
+        - host: proxy1.example.com
+          port: 8080
+        - host: proxy2.example.com
+          port: 8080
+      request-delay:
+        min: 1000
+        max: 5000
+      user-agent-rotation: true
+      session-management: true
+    # 数据清洗配置
+    data-cleaning:
+      remove-html-tags: true
+      normalize-text: true
+      filter-keywords:
+        - "测试"
+        - "样品"
+        - "不发货"
+      price-validation:
+        min-price: 0.01
+        max-price: 999999.99
+    # 缓存配置
+    cache:
+      enable: true
+      ttl: 3600  # 1小时
+      max-size: 10000
+  
+spring:
+  # 自动配置排除 - 暂时禁用Redis和Kafka，保留Elasticsearch
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.redisson.spring.starter.RedissonAutoConfigurationV2
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      
+  # 数据库配置 - 暂时使用H2内存数据库便于快速启动
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:  
+    
+  # H2数据库控制台
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+        
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        hbm2ddl:
+          auto: none
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc:
+          time_zone: UTC
+        
+  # 缓存配置 - 使用Simple缓存
+  cache:
+    type: simple
+    
+  # Elasticsearch配置
+  elasticsearch:
+    uris: http://localhost:9200
+    socket-timeout: 10s
+    connection-timeout: 5s
+    
+  # 开发工具
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
+      
+# Actuator监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: global-fashion
+      environment: development
+    
+# 日志配置
+logging:
+  level:
+    com.globalfashion: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

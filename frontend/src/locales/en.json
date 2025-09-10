@@ -1,0 +1,173 @@
+{
+  "common": {
+    "siteName": "Global Fashion Store",
+    "siteDescription": "Global fashion and footwear platform supporting ToB and ToC business models",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "more": "More",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "and": "and"
+  },
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "categories": "Categories",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Login",
+    "register": "Register",
+    "profile": "Profile",
+    "cart": "Cart",
+    "orders": "Orders"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone",
+    "forgotPassword": "Forgot Password?",
+    "rememberMe": "Remember Me"
+  },
+  "form": {
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone",
+    "avatar": "Avatar",
+    "changeAvatar": "Change Avatar",
+    "gender": "Gender",
+    "selectGender": "Select Gender",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "userType": "User Type",
+    "personalUser": "Personal User",
+    "personalUserDesc": "For individual shoppers",
+    "businessUser": "Business User",
+    "businessUserDesc": "For wholesale and bulk orders",
+    "companyInfo": "Company Information",
+    "companyName": "Company Name",
+    "companyAddress": "Company Address",
+    "position": "Position",
+    "companySize": "Company Size",
+    "selectCompanySize": "Select Company Size",
+    "smallCompany": "Small (1-50 employees)",
+    "mediumCompany": "Medium (51-500 employees)",
+    "largeCompany": "Large (501-5000 employees)",
+    "enterpriseCompany": "Enterprise (5000+ employees)",
+    "taxNumber": "Tax Number",
+    "preferredLanguage": "Preferred Language",
+    "preferredCurrency": "Preferred Currency",
+    "timezone": "Timezone",
+    "verified": "Verified",
+    "passwordMismatch": "Passwords do not match",
+    "mustAgreeTerms": "You must agree to the terms of service",
+    "agreeToTerms": "I agree to the",
+    "rememberMe": "Remember me",
+    "submit": "Submit",
+    "message": "Message"
+  },
+  "pages": {
+    "auth": {
+      "login": "Sign In",
+      "register": "Sign Up",
+      "hasAccount": "Already have an account?",
+      "noAccount": "Don't have an account?",
+      "loginNow": "Sign in",
+      "registerNow": "Sign up",
+      "forgotPassword": "Forgot your password?",
+      "orContinueWith": "Or continue with"
+    },
+    "user": {
+      "profile": {
+        "title": "Profile",
+        "subtitle": "Manage your account information and preferences",
+        "basicInfo": "Basic Information",
+        "companyInfo": "Company Information",
+        "security": "Security",
+        "preferences": "Preferences",
+        "changePassword": "Change Password",
+        "updatePassword": "Update Password",
+        "twoFactor": "Two-Factor Authentication",
+        "twoFactorDesc": "Add an extra layer of security to your account",
+        "loginHistory": "Login History",
+        "lastLogin": "Last Login",
+        "lastLoginIp": "Last Login IP"
+      }
+    },
+    "contact": {
+      "title": "Contact Us",
+      "subtitle": "Get in touch with our team"
+    },
+    "about": {
+      "title": "About Us",
+      "subtitle": "Learn more about our company"
+    },
+    "products": {
+      "title": "Products",
+      "subtitle": "Discover our latest collection"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Global Fashion & Footwear Platform",
+      "subtitle": "Discover premium fashion and footwear from around the world. Supporting both wholesale and retail business models.",
+      "browseCatalog": "Browse Catalog",
+      "learnMore": "Learn More"
+    },
+    "features": {
+      "title": "Why Choose Us",
+      "subtitle": "We provide comprehensive solutions for global fashion business",
+      "global": {
+        "title": "Global Reach",
+        "description": "Support for 100+ languages and major currencies worldwide"
+      },
+      "ai": {
+        "title": "AI-Powered",
+        "description": "Intelligent recommendations and automatic translations"
+      },
+      "security": {
+        "title": "Enterprise Security",
+        "description": "Bank-level security with comprehensive data protection"
+      }
+    },
+    "stats": {
+      "languages": "Languages",
+      "countries": "Countries",
+      "products": "Products",
+      "support": "Support"
+    },
+    "cta": {
+      "title": "Ready to Get Started?",
+      "subtitle": "Join thousands of businesses already using our platform",
+      "button": "Get Started Today"
+    }
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "contact": "Contact",
+    "allRightsReserved": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  }
+}

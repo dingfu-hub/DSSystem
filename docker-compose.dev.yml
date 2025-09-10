@@ -1,0 +1,64 @@
+# 开发环境Docker Compose配置
+version: '3.8'
+
+services:
+  # H2数据库（开发环境用）
+  h2-db:
+    image: oscarfonts/h2:latest
+    container_name: global-fashion-h2
+    ports:
+      - "8082:8082"
+      - "9092:9092"
+    environment:
+      H2_OPTIONS: -webAllowOthers -tcpAllowOthers
+    volumes:
+      - h2_data:/opt/h2-data
+    networks:
+      - fashion-network
+
+  # 后端开发服务
+  backend-dev:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+    container_name: global-fashion-backend-dev
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      H2_URL: jdbc:h2:tcp://h2-db:9092/mem:testdb
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend:/app
+      - maven_cache:/root/.m2
+    depends_on:
+      - h2-db
+    networks:
+      - fashion-network
+    restart: unless-stopped
+
+  # 前端开发服务
+  frontend-dev:
+    image: node:18-alpine
+    container_name: global-fashion-frontend-dev
+    working_dir: /app
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - node_modules_cache:/app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend-dev
+    networks:
+      - fashion-network
+
+volumes:
+  h2_data:
+  maven_cache:
+  node_modules_cache:
+
+networks:
+  fashion-network:
+    driver: bridge

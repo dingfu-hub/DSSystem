@@ -1,0 +1,240 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "电商系统监控仪表板",
+    "description": "Global Fashion电商系统核心监控指标",
+    "tags": ["ecommerce", "fashion", "monitoring"],
+    "timezone": "browser",
+    "refresh": "5s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "应用健康状态",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "up{job=\"fashion-backend\"}",
+            "legendFormat": "后端服务",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "green", "value": 1}
+              ]
+            },
+            "mappings": [
+              {"options": {"0": {"text": "离线"}}, "type": "value"},
+              {"options": {"1": {"text": "在线"}}, "type": "value"}
+            ]
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "QPS (每秒请求数)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{job=\"fashion-backend\"}[1m])",
+            "legendFormat": "{{method}} {{handler}}",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {"label": "请求/秒", "show": true},
+          {"show": false}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "响应时间分布",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"fashion-backend\"}[5m]))",
+            "legendFormat": "P50",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=\"fashion-backend\"}[5m]))",
+            "legendFormat": "P95",
+            "refId": "B"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"fashion-backend\"}[5m]))",
+            "legendFormat": "P99",
+            "refId": "C"
+          }
+        ],
+        "yAxes": [
+          {"label": "秒", "show": true},
+          {"show": false}
+        ]
+      },
+      {
+        "id": 4,
+        "title": "HTTP状态码分布",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 12},
+        "targets": [
+          {
+            "expr": "sum by (status) (rate(http_requests_total{job=\"fashion-backend\"}[5m]))",
+            "legendFormat": "{{status}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "JVM内存使用率",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 12},
+        "targets": [
+          {
+            "expr": "jvm_memory_used_bytes{job=\"fashion-backend\", area=\"heap\"} / jvm_memory_max_bytes{job=\"fashion-backend\", area=\"heap\"} * 100",
+            "legendFormat": "堆内存使用率",
+            "refId": "A"
+          },
+          {
+            "expr": "jvm_memory_used_bytes{job=\"fashion-backend\", area=\"nonheap\"} / jvm_memory_max_bytes{job=\"fashion-backend\", area=\"nonheap\"} * 100",
+            "legendFormat": "非堆内存使用率",
+            "refId": "B"
+          }
+        ],
+        "yAxes": [
+          {"label": "%", "max": 100, "show": true},
+          {"show": false}
+        ]
+      },
+      {
+        "id": 6,
+        "title": "CPU使用率",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 12},
+        "targets": [
+          {
+            "expr": "rate(process_cpu_seconds_total{job=\"fashion-backend\"}[1m]) * 100",
+            "legendFormat": "CPU使用率",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": 0},
+                {"color": "yellow", "value": 70},
+                {"color": "red", "value": 90}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "数据库连接池状态",
+        "type": "graph",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 20},
+        "targets": [
+          {
+            "expr": "hikaricp_connections_active{job=\"fashion-backend\"}",
+            "legendFormat": "活跃连接",
+            "refId": "A"
+          },
+          {
+            "expr": "hikaricp_connections_idle{job=\"fashion-backend\"}",
+            "legendFormat": "空闲连接",
+            "refId": "B"
+          },
+          {
+            "expr": "hikaricp_connections_max{job=\"fashion-backend\"}",
+            "legendFormat": "最大连接",
+            "refId": "C"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "业务指标统计",
+        "type": "table",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 20},
+        "targets": [
+          {
+            "expr": "increase(orders_total[1h])",
+            "legendFormat": "小时订单数",
+            "refId": "A"
+          },
+          {
+            "expr": "increase(payments_total[1h])",
+            "legendFormat": "小时支付数",
+            "refId": "B"
+          },
+          {
+            "expr": "increase(searches_total[1h])",
+            "legendFormat": "小时搜索数",
+            "refId": "C"
+          },
+          {
+            "expr": "sum(cart_items_total)",
+            "legendFormat": "购物车总商品数",
+            "refId": "D"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Elasticsearch性能",
+        "type": "graph",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 26},
+        "targets": [
+          {
+            "expr": "elasticsearch_cluster_health_status{job=\"elasticsearch\"}",
+            "legendFormat": "集群状态",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(elasticsearch_indices_search_query_total[5m])",
+            "legendFormat": "搜索QPS",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "错误率趋势",
+        "type": "graph",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 26},
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{job=\"fashion-backend\", status=~\"5..\"}[5m]) / rate(http_requests_total{job=\"fashion-backend\"}[5m]) * 100",
+            "legendFormat": "服务器错误率",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(http_requests_total{job=\"fashion-backend\", status=~\"4..\"}[5m]) / rate(http_requests_total{job=\"fashion-backend\"}[5m]) * 100",
+            "legendFormat": "客户端错误率",
+            "refId": "B"
+          }
+        ],
+        "yAxes": [
+          {"label": "%", "show": true},
+          {"show": false}
+        ]
+      }
+    ]
+  }
+}

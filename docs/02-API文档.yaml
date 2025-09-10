@@ -1,0 +1,615 @@
+openapi: 3.0.3
+info:
+  title: 全球服装鞋类独立站 API
+  description: |
+    企业级跨境电商API，支持ToB和ToC双业务模式
+    - 多语言多货币支持
+    - AI智能推荐与翻译
+    - SEO优化功能
+    - 数据采集与分析
+  version: 1.0.0
+  contact:
+    name: API支持团队
+    email: api-support@global-fashion.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080
+    description: 开发环境
+  - url: https://api-test.global-fashion.com
+    description: 测试环境
+  - url: https://api.global-fashion.com
+    description: 生产环境
+
+security:
+  - BearerAuth: []
+
+paths:
+  # 用户管理API
+  /api/v1/auth/register:
+    post:
+      tags: [认证管理]
+      summary: 用户注册
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
+  /api/v1/auth/login:
+    post:
+      tags: [认证管理]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResponse'
+
+  /api/v1/users/profile:
+    get:
+      tags: [用户管理]
+      summary: 获取用户信息
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserProfile'
+
+  # 产品管理API
+  /api/v1/products:
+    get:
+      tags: [产品管理]
+      summary: 获取产品列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 产品列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductPageResponse'
+
+    post:
+      tags: [产品管理]
+      summary: 创建产品
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+
+  /api/v1/products/{id}:
+    get:
+      tags: [产品管理]
+      summary: 获取产品详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 产品详情
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductDetail'
+
+  # 订单管理API
+  /api/v1/orders:
+    get:
+      tags: [订单管理]
+      summary: 获取订单列表
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+      responses:
+        '200':
+          description: 订单列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderPageResponse'
+
+    post:
+      tags: [订单管理]
+      summary: 创建订单
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiResponse:
+      type: object
+      required: [success, code, message, timestamp, requestId]
+      properties:
+        success:
+          type: boolean
+          description: 请求是否成功
+        code:
+          type: integer
+          description: 错误码
+        message:
+          type: string
+          description: 响应消息
+        data:
+          type: object
+          description: 响应数据
+        timestamp:
+          type: string
+          format: date-time
+          description: 响应时间
+        requestId:
+          type: string
+          description: 请求追踪ID
+
+    UserRegisterRequest:
+      type: object
+      required: [email, password, userType]
+      properties:
+        email:
+          type: string
+          format: email
+          description: 邮箱地址
+        password:
+          type: string
+          minLength: 8
+          description: 密码
+        confirmPassword:
+          type: string
+          description: 确认密码
+        userType:
+          $ref: '#/components/schemas/UserType'
+        phone:
+          type: string
+          description: 手机号
+        firstName:
+          type: string
+          description: 名
+        lastName:
+          type: string
+          description: 姓
+
+    UserLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT令牌
+        refreshToken:
+          type: string
+          description: 刷新令牌
+        expiresIn:
+          type: integer
+          description: 过期时间(秒)
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        userType:
+          $ref: '#/components/schemas/UserType'
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatar:
+          type: string
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    ProductCreateRequest:
+      type: object
+      required: [name, sku, categoryId, retailPrice]
+      properties:
+        name:
+          type: string
+          description: 产品名称
+        sku:
+          type: string
+          description: 产品SKU
+        description:
+          type: string
+          description: 产品描述
+        categoryId:
+          type: integer
+          format: int64
+        retailPrice:
+          type: number
+          format: decimal
+        wholesalePrice:
+          type: number
+          format: decimal
+        stockQuantity:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        retailPrice:
+          type: number
+          format: decimal
+        wholesalePrice:
+          type: number
+          format: decimal
+        stockQuantity:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductTranslation'
+
+    ProductPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+
+    ProductSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sku:
+          type: string
+        retailPrice:
+          type: number
+        wholesalePrice:
+          type: number
+        thumbnail:
+          type: string
+        category:
+          type: string
+
+    OrderCreateRequest:
+      type: object
+      required: [items, shippingAddress]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemRequest'
+        shippingAddress:
+          $ref: '#/components/schemas/Address'
+        billingAddress:
+          $ref: '#/components/schemas/Address'
+        orderType:
+          $ref: '#/components/schemas/OrderType'
+
+    OrderItemRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+        price:
+          type: number
+          format: decimal
+
+    OrderPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderNumber:
+          type: string
+        orderType:
+          $ref: '#/components/schemas/OrderType'
+        totalAmount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        parentId:
+          type: integer
+          format: int64
+        level:
+          type: integer
+
+    ProductTranslation:
+      type: object
+      properties:
+        language:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+
+    Address:
+      type: object
+      required: [firstName, lastName, addressLine1, city, country]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        company:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postalCode:
+          type: string
+        country:
+          type: string
+        phone:
+          type: string
+
+    UserType:
+      type: string
+      enum: [ToC, ToB]
+      description: 用户类型
+
+    UserStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, SUSPENDED]
+      description: 用户状态
+
+    OrderType:
+      type: string
+      enum: [ToC, ToB]
+      description: 订单类型
+
+    OrderStatus:
+      type: string
+      enum: [PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+      description: 订单状态
+
+  responses:
+    SuccessResponse:
+      description: 操作成功
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+
+    CreatedResponse:
+      description: 创建成功
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+
+    BadRequestResponse:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: false
+            code: 400001
+            message: "请求参数验证失败"
+            timestamp: "2024-01-01T12:00:00Z"
+            requestId: "req_123456789"
+
+    UnauthorizedResponse:
+      description: 未授权
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: false
+            code: 401001
+            message: "未授权访问"
+            timestamp: "2024-01-01T12:00:00Z"
+            requestId: "req_123456789"
+
+    NotFoundResponse:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: false
+            code: 404001
+            message: "资源不存在"
+            timestamp: "2024-01-01T12:00:00Z"
+            requestId: "req_123456789"
+
+tags:
+  - name: 认证管理
+    description: 用户认证相关接口
+  - name: 用户管理
+    description: 用户信息管理接口
+  - name: 产品管理
+    description: 产品相关接口
+  - name: 订单管理
+    description: 订单处理接口
+  - name: 支付管理
+    description: 支付相关接口
+  - name: AI服务
+    description: AI功能接口
+  - name: SEO服务
+    description: SEO相关接口
+  - name: 新闻管理
+    description: 新闻内容接口
