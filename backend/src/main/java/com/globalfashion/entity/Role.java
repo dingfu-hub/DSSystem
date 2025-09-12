@@ -63,10 +63,10 @@ public class Role extends BaseEntity {
     @Schema(description = "角色描述")
     private String description;
     
-    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "role_type", nullable = false, length = 20)
     @Schema(description = "角色类型")
+    @Builder.Default
     private RoleType roleType = RoleType.CUSTOM;
     
     @Builder.Default

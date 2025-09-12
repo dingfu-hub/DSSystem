@@ -168,9 +168,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     /**
      * 获取需要商家回复的评价
+     * TODO: 临时注释，等Product实体添加merchantId字段后再启用
      */
-    @Query("SELECT r FROM Review r WHERE r.productId IN (SELECT p.id FROM Product p WHERE p.merchantId = :merchantId) AND r.reviewStatus = :status AND r.parentId IS NULL AND NOT EXISTS (SELECT 1 FROM Review reply WHERE reply.parentId = r.id AND reply.isMerchantReply = true)")
-    Page<Review> findReviewsNeedingMerchantReply(@Param("merchantId") Long merchantId, @Param("status") ReviewStatus status, Pageable pageable);
+    // @Query("SELECT r FROM Review r WHERE r.productId IN (SELECT p.id FROM Product p WHERE p.merchantId = :merchantId) AND r.reviewStatus = :status AND r.parentId IS NULL AND NOT EXISTS (SELECT 1 FROM Review reply WHERE reply.parentId = r.id AND reply.isMerchantReply = true)")
+    // Page<Review> findReviewsNeedingMerchantReply(@Param("merchantId") Long merchantId, @Param("status") ReviewStatus status, Pageable pageable);
 
     /**
      * 删除产品相关的所有评价

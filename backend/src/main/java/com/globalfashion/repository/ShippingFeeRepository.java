@@ -29,7 +29,7 @@ public interface ShippingFeeRepository extends JpaRepository<ShippingFee, Long> 
     /**
      * 按物流公司查找所有启用的运费规则
      */
-    List<ShippingFee> findByProviderIdAndIsActiveTrueOrderByPriorityAsc(Long providerId);
+    List<ShippingFee> findByProviderIdAndIsActiveTrueOrderByIdAsc(Long providerId);
 
     /**
      * 按规则类型查询
@@ -39,7 +39,7 @@ public interface ShippingFeeRepository extends JpaRepository<ShippingFee, Long> 
     /**
      * 查找物流公司的默认运费规则
      */
-    @Query("SELECT sf FROM ShippingFee sf WHERE sf.providerId = :providerId AND sf.regionCode IS NULL AND sf.isActive = true ORDER BY sf.priority ASC LIMIT 1")
+    @Query("SELECT sf FROM ShippingFee sf WHERE sf.providerId = :providerId AND sf.regionCode IS NULL AND sf.isActive = true ORDER BY sf.id ASC")
     Optional<ShippingFee> findDefaultRuleByProviderId(@Param("providerId") Long providerId);
 
     /**

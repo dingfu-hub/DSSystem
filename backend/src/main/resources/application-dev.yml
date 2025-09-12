@@ -88,12 +88,15 @@ app:
       max-size: 10000
   
 spring:
-  # 自动配置排除 - 暂时禁用Redis和Kafka，保留Elasticsearch
+  # 自动配置排除 - 暂时禁用Redis、Kafka和Elasticsearch
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
       - org.redisson.spring.starter.RedissonAutoConfigurationV2
       - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchClientAutoConfiguration
       
   # 数据库配置 - 暂时使用H2内存数据库便于快速启动
   datasource:
@@ -128,11 +131,15 @@ spring:
   cache:
     type: simple
     
-  # Elasticsearch配置
-  elasticsearch:
-    uris: http://localhost:9200
-    socket-timeout: 10s
-    connection-timeout: 5s
+# Elasticsearch配置
+elasticsearch:
+  enabled: false
+    
+  # Elasticsearch配置 - 暂时禁用
+  # elasticsearch:
+  #   uris: http://localhost:9200
+  #   socket-timeout: 10s
+  #   connection-timeout: 5s
     
   # 开发工具
   devtools:

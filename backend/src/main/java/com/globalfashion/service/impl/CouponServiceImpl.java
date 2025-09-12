@@ -4,33 +4,24 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.globalfashion.common.exception.BusinessException;
 import com.globalfashion.entity.Coupon;
 import com.globalfashion.entity.CouponUsage;
-import com.globalfashion.entity.User;
-import com.globalfashion.exception.BusinessException;
 import com.globalfashion.repository.CouponRepository;
 import com.globalfashion.repository.CouponUsageRepository;
 import com.globalfashion.repository.UserRepository;
 import com.globalfashion.service.CouponService;
-
-import jakarta.persistence.criteria.Predicate;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * 优惠券服务实现类
  *
  * @author GlobalFashion
  */
-@Slf4j
 @Service
 @Transactional
 public class CouponServiceImpl implements CouponService {
@@ -46,85 +37,37 @@ public class CouponServiceImpl implements CouponService {
     
     @Override
     public Coupon createCoupon(Coupon coupon) {
-        log.info("创建优惠券: {}", coupon.getCode());
-        
         // 检查优惠券代码是否已存在
         if (couponRepository.existsByCode(coupon.getCode())) {
             throw new BusinessException("优惠券代码已存在: " + coupon.getCode());
         }
         
-        // 计算剩余数量
-        if (coupon.getRemainingQuantity() == null) {
-            coupon.setRemainingQuantity(coupon.getTotalQuantity());
+        // 验证日期
+        if (coupon.getValidFrom().isAfter(coupon.getValidTo())) {
+            throw new BusinessException("开始日期不能晚于结束日期");
         }
         
-        // 设置默认值
-        if (coupon.getIsActive() == null) {
-            coupon.setIsActive(true);
-        }
-        if (coupon.getUsedQuantity() == null) {
-            coupon.setUsedQuantity(0);
-        }
-        if (coupon.getViewCount() == null) {
-            coupon.setViewCount(0);
-        }
-        if (coupon.getClaimCount() == null) {
-            coupon.setClaimCount(0);
-        }
-        if (coupon.getSuccessUsageCount() == null) {
-            coupon.setSuccessUsageCount(0);
-        }
+        // 计算剩余数量
+        coupon.recalculateRemainingQuantity();
         
         return couponRepository.save(coupon);
     }
     
     @Override
     public Coupon updateCoupon(Long id, Coupon coupon) {
-        log.info("更新优惠券: {}", id);
-        
         Coupon existingCoupon = getCouponById(id);
         
-        // 检查代码是否与其他优惠券冲突
-        if (!existingCoupon.getCode().equals(coupon.getCode()) && 
-            couponRepository.existsByCode(coupon.getCode())) {
-            throw new BusinessException("优惠券代码已存在: " + coupon.getCode());
-        }
-        
-        // 更新字段
-        existingCoupon.setName(coupon.getName());
-        existingCoupon.setCode(coupon.getCode());
-        existingCoupon.setDescription(coupon.getDescription());
-        existingCoupon.setCouponType(coupon.getCouponType());
-        existingCoupon.setDiscountType(coupon.getDiscountType());
-        existingCoupon.setDiscountValue(coupon.getDiscountValue());
-        existingCoupon.setMinOrderAmount(coupon.getMinOrderAmount());
-        existingCoupon.setMaxDiscountAmount(coupon.getMaxDiscountAmount());
-        existingCoupon.setValidFrom(coupon.getValidFrom());
-        existingCoupon.setValidTo(coupon.getValidTo());
-        existingCoupon.setTotalQuantity(coupon.getTotalQuantity());
-        existingCoupon.setUsageLimitPerUser(coupon.getUsageLimitPerUser());
-        existingCoupon.setIsActive(coupon.getIsActive());
-        existingCoupon.setIsStackable(coupon.getIsStackable());
-        existingCoupon.setAutoApply(coupon.getAutoApply());
-        existingCoupon.setApplicableScope(coupon.getApplicableScope());
-        existingCoupon.setApplicableProductIds(coupon.getApplicableProductIds());
-        existingCoupon.setApplicableCategoryIds(coupon.getApplicableCategoryIds());
-        existingCoupon.setApplicableBrandIds(coupon.getApplicableBrandIds());
-        existingCoupon.setExcludedProductIds(coupon.getExcludedProductIds());
-        existingCoupon.setUserRestriction(coupon.getUserRestriction());
-        existingCoupon.setRestrictedUserIds(coupon.getRestrictedUserIds());
-        existingCoupon.setMinUserLevel(coupon.getMinUserLevel());
-        existingCoupon.setFirstOrderOnly(coupon.getFirstOrderOnly());
-        existingCoupon.setNewUserOnly(coupon.getNewUserOnly());
-        existingCoupon.setBirthdaySpecial(coupon.getBirthdaySpecial());
-        existingCoupon.setMarketingText(coupon.getMarketingText());
-        existingCoupon.setImageUrl(coupon.getImageUrl());
-        existingCoupon.setColorCode(coupon.getColorCode());
+        // 保留原有的使用数量等统计信息
+        coupon.setId(existingCoupon.getId());
+        coupon.setUsedQuantity(existingCoupon.getUsedQuantity());
+        coupon.setViewCount(existingCoupon.getViewCount());
+        coupon.setClaimCount(existingCoupon.getClaimCount());
+        coupon.setSuccessUsageCount(existingCoupon.getSuccessUsageCount());
         
         // 重新计算剩余数量
-        existingCoupon.recalculateRemainingQuantity();
+        coupon.recalculateRemainingQuantity();
         
-        return couponRepository.save(existingCoupon);
+        return couponRepository.save(coupon);
     }
     
     @Override
@@ -143,23 +86,14 @@ public class CouponServiceImpl implements CouponService {
     
     @Override
     public void deleteCoupon(Long id) {
-        log.info("删除优惠券: {}", id);
-        
         Coupon coupon = getCouponById(id);
         
-        // 检查是否有使用记录
-        long usageCount = couponUsageRepository.countByCouponIdAndUsedAtBetween(
-            id, LocalDateTime.now().minusYears(1), LocalDateTime.now());
-        
-        if (usageCount > 0) {
-            // 如果有使用记录，只是停用而不删除
-            coupon.setIsActive(false);
-            couponRepository.save(coupon);
-            log.info("优惠券已停用而非删除，因为存在使用记录: {}", id);
-        } else {
-            couponRepository.delete(coupon);
-            log.info("优惠券已删除: {}", id);
+        // 检查是否已被使用
+        if (coupon.getUsedQuantity() != null && coupon.getUsedQuantity() > 0) {
+            throw new BusinessException("已被使用的优惠券不能删除");
         }
+        
+        couponRepository.delete(coupon);
     }
     
     @Override
@@ -172,52 +106,35 @@ public class CouponServiceImpl implements CouponService {
     @Transactional(readOnly = true)
     public Page<Coupon> getCouponsByCondition(Coupon.CouponType couponType, Boolean isActive, 
                                             String name, Pageable pageable) {
-        Specification<Coupon> spec = (root, query, criteriaBuilder) -> {
-            Predicate predicate = criteriaBuilder.conjunction();
-            
-            if (couponType != null) {
-                predicate = criteriaBuilder.and(predicate, 
-                    criteriaBuilder.equal(root.get("couponType"), couponType));
-            }
-            
-            if (isActive != null) {
-                predicate = criteriaBuilder.and(predicate, 
-                    criteriaBuilder.equal(root.get("isActive"), isActive));
-            }
-            
-            if (name != null && !name.trim().isEmpty()) {
-                predicate = criteriaBuilder.and(predicate, 
-                    criteriaBuilder.like(root.get("name"), "%" + name.trim() + "%"));
-            }
-            
-            return predicate;
-        };
-        
-        return couponRepository.findAll(spec, pageable);
+        return couponRepository.findByConditions(couponType, isActive, name, pageable);
     }
     
     @Override
     @Transactional(readOnly = true)
     public Page<Coupon> getValidCoupons(Pageable pageable) {
-        return couponRepository.findValidCoupons(LocalDateTime.now(), pageable);
+        LocalDateTime now = LocalDateTime.now();
+        return couponRepository.findValidCoupons(now, pageable);
     }
     
     @Override
     @Transactional(readOnly = true)
     public List<Coupon> getNewUserCoupons() {
-        return couponRepository.findNewUserCoupons(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        return couponRepository.findNewUserCoupons(now);
     }
     
     @Override
     @Transactional(readOnly = true)
     public List<Coupon> getBirthdayCoupons() {
-        return couponRepository.findBirthdayCoupons(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        return couponRepository.findBirthdayCoupons(now);
     }
     
     @Override
     @Transactional(readOnly = true)
     public List<Coupon> getAutoApplyCoupons() {
-        return couponRepository.findAutoApplyCoupons(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        return couponRepository.findAutoApplyCoupons(now);
     }
     
     @Override
@@ -231,14 +148,8 @@ public class CouponServiceImpl implements CouponService {
             
             Coupon coupon = couponOpt.get();
             
-            // 检查有效期
-            LocalDateTime now = LocalDateTime.now();
-            if (coupon.getValidFrom().isAfter(now) || coupon.getValidTo().isBefore(now)) {
-                return false;
-            }
-            
-            // 检查剩余数量
-            if (coupon.getRemainingQuantity() != null && coupon.getRemainingQuantity() <= 0) {
+            // 检查有效性
+            if (!coupon.isValid()) {
                 return false;
             }
             
@@ -248,7 +159,7 @@ public class CouponServiceImpl implements CouponService {
                 return false;
             }
             
-            // 检查用户使用限制
+            // 检查用户使用次数
             if (coupon.getUsageLimitPerUser() != null) {
                 long userUsageCount = countUserCouponUsage(userId, coupon.getId());
                 if (userUsageCount >= coupon.getUsageLimitPerUser()) {
@@ -256,17 +167,8 @@ public class CouponServiceImpl implements CouponService {
                 }
             }
             
-            // 检查新用户限制
-            if (coupon.getNewUserOnly() && userId != null) {
-                User user = userRepository.findById(userId).orElse(null);
-                if (user == null || !user.isNewUser()) {
-                    return false;
-                }
-            }
-            
             return true;
         } catch (Exception e) {
-            log.error("验证优惠券失败: code={}, userId={}, orderAmount={}", code, userId, orderAmount, e);
             return false;
         }
     }
@@ -274,11 +176,9 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public CouponUsage validateAndUseCoupon(String code, Long userId, String orderNumber, 
                                           BigDecimal originalAmount, String clientIp, String userAgent) {
-        log.info("验证并使用优惠券: code={}, userId={}, orderNumber={}", code, userId, orderNumber);
-        
         // 验证优惠券
         if (!validateCoupon(code, userId, originalAmount)) {
-            throw new BusinessException("优惠券不可用: " + code);
+            throw new BusinessException("优惠券不可用");
         }
         
         Coupon coupon = getCouponByCode(code);
@@ -288,45 +188,52 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public CouponUsage useCoupon(Long couponId, Long userId, String orderNumber, 
                                BigDecimal originalAmount, String clientIp, String userAgent) {
-        log.info("使用优惠券: couponId={}, userId={}, orderNumber={}", couponId, userId, orderNumber);
-        
         Coupon coupon = getCouponById(couponId);
+        
+        // 再次验证
+        if (!coupon.isValid()) {
+            throw new BusinessException("优惠券已失效");
+        }
         
         // 计算折扣金额
         BigDecimal discountAmount = coupon.calculateDiscount(originalAmount);
         BigDecimal finalAmount = originalAmount.subtract(discountAmount);
         
         // 创建使用记录
-        CouponUsage usage = CouponUsage.builder()
-                .couponId(couponId)
-                .userId(userId)
-                .orderNumber(orderNumber)
-                .originalAmount(originalAmount)
-                .discountAmount(discountAmount)
-                .finalAmount(finalAmount)
-                .usedAt(LocalDateTime.now())
-                .clientIp(clientIp)
-                .userAgent(userAgent)
-                .build();
+        CouponUsage usage = new CouponUsage();
+        usage.setCouponId(couponId);
+        usage.setUserId(userId);
+        usage.setOrderNumber(orderNumber);
+        usage.setOriginalAmount(originalAmount);
+        usage.setDiscountAmount(discountAmount);
+        usage.setFinalAmount(finalAmount);
+        usage.setUsedAt(LocalDateTime.now());
+        usage.setClientIp(clientIp);
+        usage.setUserAgent(userAgent);
         
-        // 更新优惠券使用情况
+        // 保存使用记录
+        usage = couponUsageRepository.save(usage);
+        
+        // 更新优惠券使用统计
         coupon.use();
         couponRepository.save(coupon);
         
-        // 保存使用记录
-        return couponUsageRepository.save(usage);
+        return usage;
     }
     
     @Override
     @Transactional(readOnly = true)
     public BigDecimal calculateDiscount(String code, BigDecimal orderAmount) {
-        Coupon coupon = getCouponByCode(code);
-        return coupon.calculateDiscount(orderAmount);
+        try {
+            Coupon coupon = getCouponByCode(code);
+            return coupon.calculateDiscount(orderAmount);
+        } catch (Exception e) {
+            return BigDecimal.ZERO;
+        }
     }
     
     @Override
     public void activateCoupon(Long id) {
-        log.info("激活优惠券: {}", id);
         Coupon coupon = getCouponById(id);
         coupon.setIsActive(true);
         couponRepository.save(coupon);
@@ -334,7 +241,6 @@ public class CouponServiceImpl implements CouponService {
     
     @Override
     public void deactivateCoupon(Long id) {
-        log.info("停用优惠券: {}", id);
         Coupon coupon = getCouponById(id);
         coupon.setIsActive(false);
         couponRepository.save(coupon);
@@ -361,13 +267,15 @@ public class CouponServiceImpl implements CouponService {
     @Override
     @Transactional(readOnly = true)
     public BigDecimal getUserTotalSavings(Long userId) {
-        return couponUsageRepository.sumDiscountAmountByUserId(userId);
+        BigDecimal total = couponUsageRepository.sumDiscountAmountByUserId(userId);
+        return total != null ? total : BigDecimal.ZERO;
     }
     
     @Override
     @Transactional(readOnly = true)
     public BigDecimal getCouponTotalUsage(Long couponId) {
-        return couponUsageRepository.sumDiscountAmountByCouponId(couponId);
+        BigDecimal total = couponUsageRepository.sumDiscountAmountByCouponId(couponId);
+        return total != null ? total : BigDecimal.ZERO;
     }
     
     @Override
@@ -400,43 +308,39 @@ public class CouponServiceImpl implements CouponService {
     
     @Override
     public void updateExpiredCoupons() {
-        log.info("更新过期优惠券状态");
-        List<Coupon> expiringCoupons = getExpiringCoupons(0);
-        for (Coupon coupon : expiringCoupons) {
-            if (coupon.isExpired()) {
-                coupon.setIsActive(false);
-                couponRepository.save(coupon);
-            }
+        LocalDateTime now = LocalDateTime.now();
+        List<Coupon> expiredCoupons = couponRepository.findExpiredCoupons(now);
+        
+        for (Coupon coupon : expiredCoupons) {
+            coupon.setIsActive(false);
+            couponRepository.save(coupon);
         }
     }
     
     @Override
     public List<Coupon> batchCreateCoupons(List<Coupon> coupons) {
-        log.info("批量创建优惠券: {}", coupons.size());
+        // 批量验证优惠券代码唯一性
         for (Coupon coupon : coupons) {
             if (couponRepository.existsByCode(coupon.getCode())) {
                 throw new BusinessException("优惠券代码已存在: " + coupon.getCode());
             }
+            // 计算剩余数量
+            coupon.recalculateRemainingQuantity();
         }
+        
         return couponRepository.saveAll(coupons);
     }
     
     @Override
     @Transactional(readOnly = true)
     public List<Coupon> getCouponsForUserLevel(Integer userLevel) {
-        return couponRepository.findValidCoupons(LocalDateTime.now(), PageRequest.of(0, 100))
-                .getContent()
-                .stream()
-                .filter(coupon -> coupon.getMinUserLevel() == null || 
-                                coupon.getMinUserLevel() <= userLevel)
-                .toList();
+        LocalDateTime now = LocalDateTime.now();
+        return couponRepository.findCouponsForUserLevel(userLevel, now);
     }
     
     @Override
     @Transactional(readOnly = true)
     public List<Object[]> getCouponUsageStatistics(LocalDateTime startTime, LocalDateTime endTime) {
-        // 这里可以实现复杂的统计查询
-        // 暂时返回空列表
-        return List.of();
+        return couponUsageRepository.getCouponUsageStatistics(startTime, endTime);
     }
 }

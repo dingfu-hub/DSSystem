@@ -48,7 +48,7 @@ public class InventoryController {
     @Operation(summary = "获取商品库存信息", description = "根据商品ID获取库存详情")
     @GetMapping("/products/{productId}")
     public ApiResult<InventoryResponse> getInventory(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId) {
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId) {
         InventoryResponse inventory = inventoryService.getInventory(productId);
         return ApiResult.success(inventory);
     }
@@ -88,7 +88,7 @@ public class InventoryController {
     @Operation(summary = "确认预占", description = "确认预占并实际扣减库存")
     @PutMapping("/reservations/{reservationId}/confirm")
     public ApiResult<InventoryLogResponse> confirmReservation(
-            @Parameter(description = "预占ID", required = true) @PathVariable Long reservationId) {
+            @Parameter(description = "预占ID", required = true) @PathVariable("reservationId") Long reservationId) {
         InventoryLogResponse result = inventoryService.confirmReservation(reservationId);
         return ApiResult.success(result);
     }
@@ -96,7 +96,7 @@ public class InventoryController {
     @Operation(summary = "释放预占", description = "释放预占的库存")
     @DeleteMapping("/reservations/{reservationId}")
     public ApiResult<Void> releaseReservation(
-            @Parameter(description = "预占ID", required = true) @PathVariable Long reservationId) {
+            @Parameter(description = "预占ID", required = true) @PathVariable("reservationId") Long reservationId) {
         inventoryService.releaseReservation(reservationId);
         return ApiResult.success();
     }
@@ -104,7 +104,7 @@ public class InventoryController {
     @Operation(summary = "根据业务单号释放预占", description = "根据业务单号释放对应的预占")
     @DeleteMapping("/reservations/business/{businessNo}")
     public ApiResult<Void> releaseReservationByBusinessNo(
-            @Parameter(description = "业务单号", required = true) @PathVariable String businessNo) {
+            @Parameter(description = "业务单号", required = true) @PathVariable("businessNo") String businessNo) {
         inventoryService.releaseReservationByBusinessNo(businessNo);
         return ApiResult.success();
     }
@@ -120,7 +120,7 @@ public class InventoryController {
     @Operation(summary = "获取商品预占列表", description = "获取指定商品的预占记录")
     @GetMapping("/reservations/products/{productId}")
     public ApiResult<List<InventoryReservationResponse>> getProductReservations(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId) {
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId) {
         List<InventoryReservationResponse> reservations = inventoryService.getProductReservations(productId);
         return ApiResult.success(reservations);
     }
@@ -128,7 +128,7 @@ public class InventoryController {
     @Operation(summary = "获取用户预占列表", description = "获取指定用户的预占记录")
     @GetMapping("/reservations/users/{userId}")
     public ApiResult<List<InventoryReservationResponse>> getUserReservations(
-            @Parameter(description = "用户ID", required = true) @PathVariable Long userId) {
+            @Parameter(description = "用户ID", required = true) @PathVariable("userId") Long userId) {
         List<InventoryReservationResponse> reservations = inventoryService.getUserReservations(userId);
         return ApiResult.success(reservations);
     }
@@ -136,7 +136,7 @@ public class InventoryController {
     @Operation(summary = "获取库存操作日志", description = "分页获取商品的库存操作历史")
     @GetMapping("/logs/products/{productId}")
     public ApiResult<Page<InventoryLogResponse>> getInventoryLogs(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId,
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId,
             Pageable pageable) {
         Page<InventoryLogResponse> logs = inventoryService.getInventoryLogs(productId, pageable);
         return ApiResult.success(logs);
@@ -145,7 +145,7 @@ public class InventoryController {
     @Operation(summary = "根据业务单号获取库存日志", description = "根据业务单号获取相关的库存操作记录")
     @GetMapping("/logs/business/{businessNo}")
     public ApiResult<List<InventoryLogResponse>> getInventoryLogsByBusinessNo(
-            @Parameter(description = "业务单号", required = true) @PathVariable String businessNo) {
+            @Parameter(description = "业务单号", required = true) @PathVariable("businessNo") String businessNo) {
         List<InventoryLogResponse> logs = inventoryService.getInventoryLogsByBusinessNo(businessNo);
         return ApiResult.success(logs);
     }
@@ -176,7 +176,7 @@ public class InventoryController {
     @Operation(summary = "检查库存可用性", description = "检查指定商品的库存是否充足")
     @GetMapping("/check/products/{productId}")
     public ApiResult<Boolean> checkStockAvailability(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId,
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId,
             @Parameter(description = "需要数量", required = true) @RequestParam Integer requiredQuantity) {
         boolean available = inventoryService.checkStockAvailability(productId, requiredQuantity);
         return ApiResult.success(available);
@@ -194,7 +194,7 @@ public class InventoryController {
     @Operation(summary = "获取可用库存", description = "获取商品的可用库存（扣除预占后）")
     @GetMapping("/available/{productId}")
     public ApiResult<Integer> getAvailableStock(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId) {
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId) {
         Integer availableStock = inventoryService.getAvailableStock(productId);
         return ApiResult.success(availableStock);
     }
@@ -202,7 +202,7 @@ public class InventoryController {
     @Operation(summary = "获取预占库存", description = "获取商品的预占库存总量")
     @GetMapping("/reserved/{productId}")
     public ApiResult<Integer> getReservedStock(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId) {
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId) {
         Integer reservedStock = inventoryService.getReservedStock(productId);
         return ApiResult.success(reservedStock);
     }
@@ -210,7 +210,7 @@ public class InventoryController {
     @Operation(summary = "库存入库", description = "商品入库操作")
     @PostMapping("/stock-in/{productId}")
     public ApiResult<InventoryLogResponse> stockIn(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId,
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId,
             @Parameter(description = "入库数量", required = true) @RequestParam Integer quantity,
             @Parameter(description = "业务单号") @RequestParam(required = false) String businessNo,
             @Parameter(description = "业务类型") @RequestParam(defaultValue = "PURCHASE") InventoryLog.BusinessType businessType,
@@ -230,7 +230,7 @@ public class InventoryController {
     @Operation(summary = "库存出库", description = "商品出库操作")
     @PostMapping("/stock-out/{productId}")
     public ApiResult<InventoryLogResponse> stockOut(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId,
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId,
             @Parameter(description = "出库数量", required = true) @RequestParam Integer quantity,
             @Parameter(description = "业务单号") @RequestParam(required = false) String businessNo,
             @Parameter(description = "业务类型") @RequestParam(defaultValue = "SALE") InventoryLog.BusinessType businessType,
@@ -250,7 +250,7 @@ public class InventoryController {
     @Operation(summary = "库存调整", description = "调整商品库存到指定数量")
     @PostMapping("/adjust/{productId}")
     public ApiResult<InventoryLogResponse> adjustStock(
-            @Parameter(description = "商品ID", required = true) @PathVariable Long productId,
+            @Parameter(description = "商品ID", required = true) @PathVariable("productId") Long productId,
             @Parameter(description = "目标库存数量", required = true) @RequestParam Integer targetQuantity,
             @Parameter(description = "调整备注") @RequestParam(required = false) String remark,
             @Parameter(description = "操作人ID") @RequestParam(required = false) Long operatorId,

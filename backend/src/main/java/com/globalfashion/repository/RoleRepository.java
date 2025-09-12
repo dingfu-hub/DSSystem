@@ -91,14 +91,7 @@ public interface RoleRepository extends JpaRepository<Role, Long>, JpaSpecificat
      */
     List<Role> findByRoleTypeAndIsActiveTrueOrderBySortOrderAsc(Role.RoleType roleType);
     
-    /**
-     * 根据用户ID查找用户拥有的角色
-     */
-    @Query("SELECT r FROM Role r " +
-           "JOIN UserRole ur ON r.id = ur.roleId " +
-           "WHERE ur.userId = :userId AND r.isActive = true " +
-           "ORDER BY r.sortOrder ASC")
-    List<Role> findRolesByUserId(@Param("userId") Long userId);
+    // TODO: findRolesByUserId方法已临时删除，等UserRole实体实现后再添加
     
     /**
      * 根据权限ID查找拥有该权限的角色

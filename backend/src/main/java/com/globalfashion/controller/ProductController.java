@@ -3,6 +3,7 @@ package com.globalfashion.controller;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.globalfashion.common.converter.EntityDtoConverter;
 import com.globalfashion.common.result.ApiResult;
 import com.globalfashion.dto.request.PageRequest;
@@ -27,6 +29,7 @@ import com.globalfashion.dto.response.PageResponse;
 import com.globalfashion.dto.response.ProductResponse;
 import com.globalfashion.entity.Product;
 import com.globalfashion.service.ProductService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -99,7 +102,7 @@ public class ProductController {
     @Operation(summary = "获取产品详情", description = "根据产品ID获取产品详细信息")
     @GetMapping("/{id}")
     public ApiResult<ProductResponse> getProductById(
-            @Parameter(description = "产品ID") @PathVariable Long id) {
+            @Parameter(description = "产品ID") @PathVariable("id") Long id) {
         log.info("根据ID获取产品: {}", id);
         
         Optional<Product> product = productService.findById(id);
@@ -133,7 +136,7 @@ public class ProductController {
     @Operation(summary = "更新产品", description = "根据产品ID更新产品信息")
     @PutMapping("/{id}")
     public ApiResult<ProductResponse> updateProduct(
-            @Parameter(description = "产品ID") @PathVariable Long id,
+            @Parameter(description = "产品ID") @PathVariable("id") Long id,
             @Parameter(description = "产品更新请求") @Valid @RequestBody ProductUpdateRequest request) {
         log.info("更新产品: {}", id);
         
@@ -156,7 +159,7 @@ public class ProductController {
     @Operation(summary = "删除产品", description = "根据产品ID删除产品")
     @DeleteMapping("/{id}")
     public ApiResult<String> deleteProduct(
-            @Parameter(description = "产品ID") @PathVariable Long id) {
+            @Parameter(description = "产品ID") @PathVariable("id") Long id) {
         log.info("删除产品: {}", id);
         
         Optional<Product> existingProduct = productService.findById(id);
@@ -174,7 +177,7 @@ public class ProductController {
     @Operation(summary = "根据SKU查找产品", description = "根据产品SKU获取产品信息")
     @GetMapping("/sku/{sku}")
     public ApiResult<ProductResponse> getProductBySku(
-            @Parameter(description = "产品SKU") @PathVariable String sku) {
+            @Parameter(description = "产品SKU") @PathVariable("sku") String sku) {
         log.info("根据SKU查找产品: {}", sku);
         
         Optional<Product> product = productService.findBySku(sku);
@@ -192,7 +195,7 @@ public class ProductController {
     @Operation(summary = "根据分类查找产品", description = "分页获取指定分类的产品列表")
     @GetMapping("/category/{categoryId}")
     public ApiResult<PageResponse<ProductResponse>> getProductsByCategory(
-            @Parameter(description = "分类ID") @PathVariable Long categoryId,
+            @Parameter(description = "分类ID") @PathVariable("categoryId") Long categoryId,
             @Parameter(description = "分页参数") @Valid @ModelAttribute PageRequest pageRequest) {
         log.info("根据分类查找产品: {}, 页码: {}", categoryId, pageRequest.getPage());
         

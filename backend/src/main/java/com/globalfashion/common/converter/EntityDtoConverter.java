@@ -14,7 +14,7 @@ import com.globalfashion.entity.User;
 
 /**
  * 实体与DTO转换器
- * 临时简化版本，不依赖Lombok生成的getter方法
+ * 使用反射机制以解决Lombok兼容性问题
  * 
  * @author GlobalFashion
  */
@@ -30,24 +30,30 @@ public class EntityDtoConverter {
         }
         
         UserResponse response = new UserResponse();
-        // 手动设置基本属性，避免依赖Lombok生成的getter
         try {
-            response.setId(user.getId());
-            response.setCreatedAt(user.getCreatedAt());
-            response.setUpdatedAt(user.getUpdatedAt());
+            // 使用反射设置基础字段
+            setFieldValue(response, "id", getFieldValue(user, "id"));
+            setFieldValue(response, "createdAt", getFieldValue(user, "createdAt"));
+            setFieldValue(response, "updatedAt", getFieldValue(user, "updatedAt"));
             
-            // 使用反射或直接访问（如果字段是公开的）
-            response.setUsername(getFieldValue(user, "username", String.class));
-            response.setEmail(getFieldValue(user, "email", String.class));
-            response.setFullName(getFieldValue(user, "fullName", String.class));
-            response.setNickname(getFieldValue(user, "nickname", String.class));
-            response.setPhone(getFieldValue(user, "phone", String.class));
-            response.setAvatar(getFieldValue(user, "avatar", String.class));
+            // 设置用户字段
+            setFieldValue(response, "username", getFieldValue(user, "username"));
+            setFieldValue(response, "email", getFieldValue(user, "email"));
+            setFieldValue(response, "fullName", getFieldValue(user, "fullName"));
+            setFieldValue(response, "nickname", getFieldValue(user, "nickname"));
+            setFieldValue(response, "phone", getFieldValue(user, "phone"));
+            setFieldValue(response, "avatar", getFieldValue(user, "avatar"));
+            setFieldValue(response, "status", getFieldValue(user, "status"));
+            setFieldValue(response, "userType", getFieldValue(user, "userType"));
+            setFieldValue(response, "emailVerified", getFieldValue(user, "emailVerified"));
+            setFieldValue(response, "phoneVerified", getFieldValue(user, "phoneVerified"));
+            setFieldValue(response, "lastLoginAt", getFieldValue(user, "lastLoginAt"));
+            setFieldValue(response, "loginCount", getFieldValue(user, "loginCount"));
             
         } catch (Exception e) {
-            // 如果反射失败，返回一个简化版本
-            response.setUsername("N/A");
-            response.setEmail("N/A");
+            // 如果反射失败，设置默认值
+            setFieldValue(response, "username", "Unknown");
+            setFieldValue(response, "email", "unknown@example.com");
         }
         
         return response;
@@ -62,22 +68,22 @@ public class EntityDtoConverter {
         }
         
         User user = new User();
-        // 手动设置属性
         try {
-            setFieldValue(user, "username", getFieldValue(request, "username", String.class));
-            setFieldValue(user, "email", getFieldValue(request, "email", String.class));
-            setFieldValue(user, "password", getFieldValue(request, "password", String.class));
-            setFieldValue(user, "fullName", getFieldValue(request, "fullName", String.class));
-            setFieldValue(user, "nickname", getFieldValue(request, "nickname", String.class));
-            setFieldValue(user, "phone", getFieldValue(request, "phone", String.class));
+            // 使用反射设置字段
+            setFieldValue(user, "username", getFieldValue(request, "username"));
+            setFieldValue(user, "email", getFieldValue(request, "email"));
+            setFieldValue(user, "password", getFieldValue(request, "password"));
+            setFieldValue(user, "fullName", getFieldValue(request, "fullName"));
+            setFieldValue(user, "nickname", getFieldValue(request, "nickname"));
+            setFieldValue(user, "phone", getFieldValue(request, "phone"));
             
             // 设置默认值
-            user.setStatus(User.UserStatus.ACTIVE);
-            user.setUserType(User.UserType.INDIVIDUAL);
-            user.setEmailVerified(false);
-            user.setPhoneVerified(false);
-            user.setTwoFactorEnabled(false);
-            user.setLoginCount(0);
+            setFieldValue(user, "status", User.UserStatus.ACTIVE);
+            setFieldValue(user, "userType", User.UserType.INDIVIDUAL);
+            setFieldValue(user, "emailVerified", false);
+            setFieldValue(user, "phoneVerified", false);
+            setFieldValue(user, "twoFactorEnabled", false);
+            setFieldValue(user, "loginCount", 0);
             
         } catch (Exception e) {
             throw new RuntimeException("用户实体转换失败", e);
@@ -96,51 +102,33 @@ public class EntityDtoConverter {
         
         ProductResponse response = new ProductResponse();
         try {
-            response.setId(product.getId());
-            response.setCreatedAt(product.getCreatedAt());
-            response.setUpdatedAt(product.getUpdatedAt());
+            // 使用反射设置基础字段
+            setFieldValue(response, "id", getFieldValue(product, "id"));
+            setFieldValue(response, "createdAt", getFieldValue(product, "createdAt"));
+            setFieldValue(response, "updatedAt", getFieldValue(product, "updatedAt"));
             
-            response.setName(getFieldValue(product, "name", String.class));
-            response.setDescription(getFieldValue(product, "description", String.class));
-            response.setShortDescription(getFieldValue(product, "shortDescription", String.class));
-            response.setPrice(getFieldValue(product, "price", java.math.BigDecimal.class));
-            response.setSku(getFieldValue(product, "sku", String.class));
-            response.setCategoryId(getFieldValue(product, "categoryId", Long.class));
-            response.setBrandId(getFieldValue(product, "brandId", Long.class));
-            response.setIsActive(getFieldValue(product, "isActive", Boolean.class));
-            response.setMainImage(getFieldValue(product, "mainImage", String.class));
+            // 设置产品字段
+            setFieldValue(response, "name", getFieldValue(product, "name"));
+            setFieldValue(response, "description", getFieldValue(product, "description"));
+            setFieldValue(response, "shortDescription", getFieldValue(product, "shortDescription"));
+            setFieldValue(response, "price", getFieldValue(product, "price"));
+            setFieldValue(response, "originalPrice", getFieldValue(product, "originalPrice"));
+            setFieldValue(response, "sku", getFieldValue(product, "sku"));
+            setFieldValue(response, "categoryId", getFieldValue(product, "categoryId"));
+            setFieldValue(response, "brandId", getFieldValue(product, "brandId"));
+            setFieldValue(response, "isActive", getFieldValue(product, "isActive"));
+            setFieldValue(response, "mainImage", getFieldValue(product, "mainImage"));
+            setFieldValue(response, "stockQuantity", getFieldValue(product, "stockQuantity"));
+            setFieldValue(response, "salesCount", getFieldValue(product, "salesCount"));
+            setFieldValue(response, "viewCount", getFieldValue(product, "viewCount"));
             
         } catch (Exception e) {
             // 如果反射失败，返回简化版本
-            response.setName("Unknown Product");
-            response.setPrice(java.math.BigDecimal.ZERO);
+            setFieldValue(response, "name", "Unknown Product");
+            setFieldValue(response, "price", java.math.BigDecimal.ZERO);
         }
         
         return response;
-    }
-
-    /**
-     * Product列表转为ProductResponse列表
-     */
-    public List<ProductResponse> toProductResponseList(List<Product> products) {
-        if (products == null) {
-            return List.of();
-        }
-        return products.stream()
-                .map(this::toProductResponse)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * User列表转为UserResponse列表
-     */
-    public List<UserResponse> toUserResponseList(List<User> users) {
-        if (users == null) {
-            return List.of();
-        }
-        return users.stream()
-                .map(this::toUserResponse)
-                .collect(Collectors.toList());
     }
 
     /**
@@ -153,21 +141,22 @@ public class EntityDtoConverter {
         
         Product product = new Product();
         try {
-            setFieldValue(product, "name", getFieldValue(request, "name", String.class));
-            setFieldValue(product, "description", getFieldValue(request, "description", String.class));
-            setFieldValue(product, "shortDescription", getFieldValue(request, "shortDescription", String.class));
-            setFieldValue(product, "price", getFieldValue(request, "price", java.math.BigDecimal.class));
-            setFieldValue(product, "originalPrice", getFieldValue(request, "originalPrice", java.math.BigDecimal.class));
-            setFieldValue(product, "stockQuantity", getFieldValue(request, "stockQuantity", Integer.class));
-            setFieldValue(product, "sku", getFieldValue(request, "sku", String.class));
-            setFieldValue(product, "categoryId", getFieldValue(request, "categoryId", Long.class));
-            setFieldValue(product, "brandId", getFieldValue(request, "brandId", Long.class));
-            setFieldValue(product, "mainImage", getFieldValue(request, "mainImage", String.class));
+            // 使用反射设置字段
+            setFieldValue(product, "name", getFieldValue(request, "name"));
+            setFieldValue(product, "description", getFieldValue(request, "description"));
+            setFieldValue(product, "shortDescription", getFieldValue(request, "shortDescription"));
+            setFieldValue(product, "price", getFieldValue(request, "price"));
+            setFieldValue(product, "originalPrice", getFieldValue(request, "originalPrice"));
+            setFieldValue(product, "stockQuantity", getFieldValue(request, "stockQuantity"));
+            setFieldValue(product, "sku", getFieldValue(request, "sku"));
+            setFieldValue(product, "categoryId", getFieldValue(request, "categoryId"));
+            setFieldValue(product, "brandId", getFieldValue(request, "brandId"));
+            setFieldValue(product, "mainImage", getFieldValue(request, "mainImage"));
             
             // 设置默认值
-            product.setIsActive(true);
-            product.setSalesCount(0);
-            product.setViewCount(0);
+            setFieldValue(product, "isActive", true);
+            setFieldValue(product, "salesCount", 0);
+            setFieldValue(product, "viewCount", 0);
             
         } catch (Exception e) {
             throw new RuntimeException("产品实体转换失败", e);
@@ -186,68 +175,124 @@ public class EntityDtoConverter {
         
         try {
             // 只更新非空字段
-            String name = getFieldValue(request, "name", String.class);
-            if (name != null && !name.trim().isEmpty()) {
+            Object name = getFieldValue(request, "name");
+            if (name != null && !name.toString().trim().isEmpty()) {
                 setFieldValue(product, "name", name);
             }
             
-            String description = getFieldValue(request, "description", String.class);
+            Object description = getFieldValue(request, "description");
             if (description != null) {
                 setFieldValue(product, "description", description);
             }
             
-            java.math.BigDecimal price = getFieldValue(request, "price", java.math.BigDecimal.class);
+            Object shortDescription = getFieldValue(request, "shortDescription");
+            if (shortDescription != null) {
+                setFieldValue(product, "shortDescription", shortDescription);
+            }
+            
+            Object price = getFieldValue(request, "price");
             if (price != null) {
                 setFieldValue(product, "price", price);
             }
             
-            Integer stockQuantity = getFieldValue(request, "stockQuantity", Integer.class);
+            Object originalPrice = getFieldValue(request, "originalPrice");
+            if (originalPrice != null) {
+                setFieldValue(product, "originalPrice", originalPrice);
+            }
+            
+            Object stockQuantity = getFieldValue(request, "stockQuantity");
             if (stockQuantity != null) {
                 setFieldValue(product, "stockQuantity", stockQuantity);
             }
             
+            Object sku = getFieldValue(request, "sku");
+            if (sku != null) {
+                setFieldValue(product, "sku", sku);
+            }
+            
+            Object categoryId = getFieldValue(request, "categoryId");
+            if (categoryId != null) {
+                setFieldValue(product, "categoryId", categoryId);
+            }
+            
+            Object brandId = getFieldValue(request, "brandId");
+            if (brandId != null) {
+                setFieldValue(product, "brandId", brandId);
+            }
+            
+            Object mainImage = getFieldValue(request, "mainImage");
+            if (mainImage != null) {
+                setFieldValue(product, "mainImage", mainImage);
+            }
+            
             // 更新时间
-            product.setUpdatedAt(LocalDateTime.now());
+            setFieldValue(product, "updatedAt", LocalDateTime.now());
             
         } catch (Exception e) {
             throw new RuntimeException("产品实体更新失败", e);
         }
     }
 
-    // 辅助方法：使用反射获取字段值
+    /**
+     * 用户列表转换
+     */
+    public List<UserResponse> toUserResponseList(List<User> users) {
+        if (users == null) {
+            return List.of();
+        }
+        return users.stream()
+                .map(this::toUserResponse)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 产品列表转换
+     */
+    public List<ProductResponse> toProductResponseList(List<Product> products) {
+        if (products == null) {
+            return List.of();
+        }
+        return products.stream()
+                .map(this::toProductResponse)
+                .collect(Collectors.toList());
+    }
+
+    // 反射辅助方法
     @SuppressWarnings("unchecked")
-    private <T> T getFieldValue(Object obj, String fieldName, Class<T> fieldType) {
+    private <T> T getFieldValue(Object obj, String fieldName) {
         try {
-            java.lang.reflect.Field field = obj.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            return (T) field.get(obj);
-        } catch (Exception e) {
-            // 尝试从父类获取
-            try {
-                java.lang.reflect.Field field = obj.getClass().getSuperclass().getDeclaredField(fieldName);
+            java.lang.reflect.Field field = findField(obj.getClass(), fieldName);
+            if (field != null) {
                 field.setAccessible(true);
                 return (T) field.get(obj);
-            } catch (Exception ex) {
-                return null;
             }
+            return null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
-    // 辅助方法：使用反射设置字段值
     private void setFieldValue(Object obj, String fieldName, Object value) {
         try {
-            java.lang.reflect.Field field = obj.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            field.set(obj, value);
-        } catch (Exception e) {
-            // 尝试在父类中设置
-            try {
-                java.lang.reflect.Field field = obj.getClass().getSuperclass().getDeclaredField(fieldName);
+            java.lang.reflect.Field field = findField(obj.getClass(), fieldName);
+            if (field != null) {
                 field.setAccessible(true);
                 field.set(obj, value);
-            } catch (Exception ex) {
-                // 静默失败
+            }
+        } catch (Exception e) {
+            // 静默失败
+        }
+    }
+
+    private java.lang.reflect.Field findField(Class<?> clazz, String fieldName) {
+        Class<?> current = clazz;
+        while (current != null && current != Object.class) {
+            try {
+                return current.getDeclaredField(fieldName);
+            } catch (NoSuchFieldException e) {
+                current = current.getSuperclass();
             }
         }
+        return null;
     }
 }

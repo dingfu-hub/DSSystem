@@ -104,4 +104,18 @@ public interface CouponUsageRepository extends JpaRepository<CouponUsage, Long> 
      */
     @Query("SELECT cu FROM CouponUsage cu WHERE cu.discountAmount >= :minAmount ORDER BY cu.discountAmount DESC")
     Page<CouponUsage> findHighValueUsages(@Param("minAmount") BigDecimal minAmount, Pageable pageable);
+    
+    /**
+     * 优惠券使用统计
+     */
+    @Query("SELECT " +
+           "c.name as couponName, " +
+           "COUNT(cu) as usageCount, " +
+           "SUM(cu.discountAmount) as totalDiscount, " +
+           "AVG(cu.discountAmount) as avgDiscount " +
+           "FROM CouponUsage cu JOIN cu.coupon c " +
+           "WHERE cu.usedAt BETWEEN :startTime AND :endTime " +
+           "GROUP BY c.id, c.name " +
+           "ORDER BY usageCount DESC")
+    List<Object[]> getCouponUsageStatistics(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 }

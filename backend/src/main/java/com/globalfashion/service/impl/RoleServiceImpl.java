@@ -154,7 +154,9 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional(readOnly = true)
     public List<Role> getUserRoles(Long userId) {
-        return roleRepository.findRolesByUserId(userId);
+        // TODO: 临时返回空列表，等UserRole实体和RoleRepository.findRolesByUserId方法实现后再启用
+        // return roleRepository.findRolesByUserId(userId);
+        return List.of();
     }
     
     @Override

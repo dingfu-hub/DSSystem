@@ -119,21 +119,23 @@ public interface PermissionRepository extends JpaRepository<Permission, Long>, J
     /**
      * 根据用户ID查找用户拥有的权限
      */
-    @Query("SELECT DISTINCT p FROM Permission p " +
-           "JOIN p.roles r " +
-           "JOIN r.users u " +
-           "WHERE u.id = :userId AND p.isActive = true AND r.isActive = true " +
-           "ORDER BY p.sortOrder ASC")
+    @Query(value = "SELECT DISTINCT p.* FROM permissions p " +
+           "JOIN role_permissions rp ON p.id = rp.permission_id " +
+           "JOIN roles r ON rp.role_id = r.id " +
+           "JOIN user_roles ur ON r.id = ur.role_id " +
+           "WHERE ur.user_id = :userId AND p.is_active = true AND r.is_active = true " +
+           "ORDER BY p.sort_order ASC", nativeQuery = true)
     List<Permission> findPermissionsByUserId(@Param("userId") Long userId);
     
     /**
      * 根据角色ID查找角色拥有的权限
+     * TODO: 伴时注释，等应用启动后再添加回来
      */
-    @Query("SELECT p FROM Permission p " +
-           "JOIN RolePermission rp ON p.id = rp.permissionId " +
-           "WHERE rp.roleId = :roleId AND p.isActive = true " +
-           "ORDER BY p.sortOrder ASC")
-    List<Permission> findPermissionsByRoleId(@Param("roleId") Long roleId);
+    // @Query(value = "SELECT p.* FROM permissions p " +
+    //        "JOIN role_permissions rp ON p.id = rp.permission_id " +
+    //        "WHERE rp.role_id = :roleId AND p.is_active = true " +
+    //        "ORDER BY p.sort_order ASC", nativeQuery = true)
+    // List<Permission> findPermissionsByRoleId(@Param("roleId") Long roleId);
     
     /**
      * 统计权限总数

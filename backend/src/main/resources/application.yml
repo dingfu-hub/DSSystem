@@ -1,7 +1,7 @@
 # Spring Boot应用配置文件
 
 server:
-  port: 8081
+  port: 8081  # 修改端口避免冲突
   servlet:
     context-path: /
     encoding:
@@ -16,14 +16,32 @@ spring:
   profiles:
     active: dev
     
-  # 开发环境配置 - 启用所有组件
+  # 主应用配置
+  main:
+    allow-bean-definition-overriding: true  # 允许Bean覆盖
+    
+  # Web MVC配置
+  mvc:
+    throw-exception-if-no-handler-found: true
+    static-path-pattern: /static/**
+    
+  # 静态资源配置
+  web:
+    resources:
+      static-locations: classpath:/static/,classpath:/public/
+      add-mappings: true
+    
+  # 开发环境配置 - 禁用外部依赖
   autoconfigure:
-    exclude: []
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration
 
   # 数据库配置 - 开发环境使用H2
   datasource:
     driver-class-name: org.h2.Driver
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:mem:testdb2;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa
     password: 
     
@@ -38,17 +56,19 @@ spring:
   # JPA配置
   jpa:
     hibernate:
-      ddl-auto: create
-    show-sql: false
-    defer-datasource-initialization: true
+      ddl-auto: create-drop
+    show-sql: true
+    defer-datasource-initialization: false
+    database-platform: org.hibernate.dialect.H2Dialect
     properties:
       hibernate:
-        format_sql: false
+        format_sql: true
         dialect: org.hibernate.dialect.H2Dialect
-        globally_quoted_identifiers: true
-        globally_quoted_identifiers_skip_column_definitions: true
-        type:
-          preferred_instant_jdbc_type: TIMESTAMP
+  
+  # SQL脚本初始化 - 禁用手动SQL
+  sql:
+    init:
+      mode: never
         
   # 缓存配置 - 使用Simple缓存
   cache:
@@ -73,40 +93,40 @@ spring:
       max-file-size: 10MB
       max-request-size: 50MB
       
-  # 邮件服务配置
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: your-email@gmail.com
-    password: your-app-password
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-          ssl:
-            trust: smtp.gmail.com
-    default-encoding: UTF-8
+  # 邮件服务配置 - 开发环境禁用
+  # mail:
+  #   host: smtp.gmail.com
+  #   port: 587
+  #   username: your-email@gmail.com
+  #   password: your-app-password
+  #   properties:
+  #     mail:
+  #       smtp:
+  #         auth: true
+  #         starttls:
+  #           enable: true
+  #         ssl:
+  #           trust: smtp.gmail.com
+  #   default-encoding: UTF-8
     
-  # Redis配置 (用于验证码存储)
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      password: 
-      database: 0
-      timeout: 2000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
+  # Redis配置 (用于验证码存储) - 开发环境禁用
+  # data:
+  #   redis:
+  #     host: localhost
+  #     port: 6379
+  #     password: 
+  #     database: 0
+  #     timeout: 2000ms
+  #     lettuce:
+  #       pool:
+  #         max-active: 8
+  #         max-idle: 8
+  #         min-idle: 0
     
-    # Elasticsearch配置
-    elasticsearch:
-      repositories:
-        enabled: true
+    # Elasticsearch配置 - 开发环境禁用
+    # elasticsearch:
+    #   repositories:
+    #     enabled: true
         
   # 任务调度配置
   task:
@@ -121,9 +141,9 @@ spring:
         queue-capacity: 100
         thread-name-prefix: news-task-
       
-# Elasticsearch连接配置
+# Elasticsearch连接配置 - 开发环境禁用
 elasticsearch:
-  enabled: true  # 启用Elasticsearch
+  enabled: false  # 禁用Elasticsearch
   uris: http://localhost:9200
   connection-timeout: 5s
   socket-timeout: 60s
@@ -143,6 +163,18 @@ app:
     refresh-token-expiration: 7  # 刷新令牌过期时间（天）
     cleanup:
       enabled: true  # 是否开启令牌清理任务
+
+  # 爬虫服务配置 - 开发环境禁用
+  crawler:
+    enabled: false  # 禁用爬虫服务
+    selenium:
+      headless: true  # 无头浏览器模式
+      page-load-timeout: 30  # 页面加载超时时间（秒）
+    request-delay:
+      min: 1000  # 最小请求延迟（毫秒）
+      max: 5000  # 最大请求延迟（毫秒）
+    concurrency:
+      max-concurrent-crawls: 3  # 最大并发爬取数
 
   # 邮件服务配置
   email:

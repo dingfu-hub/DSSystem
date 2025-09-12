@@ -2,6 +2,7 @@ package com.globalfashion.controller;
 
 import java.util.List;
 import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.globalfashion.common.converter.EntityDtoConverter;
 import com.globalfashion.common.result.ApiResult;
 import com.globalfashion.dto.request.PageRequest;
@@ -24,6 +26,7 @@ import com.globalfashion.dto.response.PageResponse;
 import com.globalfashion.dto.response.UserResponse;
 import com.globalfashion.entity.User;
 import com.globalfashion.service.UserService;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -96,7 +99,7 @@ public class UserController {
     @Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
     @GetMapping("/{id}")
     public ApiResult<UserResponse> getUserById(
-            @Parameter(description = "用户ID") @PathVariable Long id) {
+            @Parameter(description = "用户ID") @PathVariable("id") Long id) {
         log.info("根据ID获取用户: {}", id);
         
         Optional<User> user = userService.findById(id);
@@ -130,7 +133,7 @@ public class UserController {
     @Operation(summary = "更新用户信息", description = "根据用户ID更新用户信息")
     @PutMapping("/{id}")
     public ApiResult<UserResponse> updateUser(
-            @Parameter(description = "用户ID") @PathVariable Long id,
+            @Parameter(description = "用户ID") @PathVariable("id") Long id,
             @Parameter(description = "用户注册请求") @Valid @RequestBody UserRegisterRequest request) {
         log.info("更新用户: {}", id);
         
@@ -161,7 +164,7 @@ public class UserController {
     @Operation(summary = "删除用户", description = "根据用户ID删除用户")
     @DeleteMapping("/{id}")
     public ApiResult<String> deleteUser(
-            @Parameter(description = "用户ID") @PathVariable Long id) {
+            @Parameter(description = "用户ID") @PathVariable("id") Long id) {
         log.info("删除用户: {}", id);
         
         Optional<User> existingUser = userService.findById(id);
@@ -179,7 +182,7 @@ public class UserController {
     @Operation(summary = "根据用户名查找用户", description = "根据用户名获取用户信息")
     @GetMapping("/username/{username}")
     public ApiResult<UserResponse> getUserByUsername(
-            @Parameter(description = "用户名") @PathVariable String username) {
+            @Parameter(description = "用户名") @PathVariable("username") String username) {
         log.info("根据用户名查找用户: {}", username);
         
         Optional<User> user = userService.findByUsername(username);

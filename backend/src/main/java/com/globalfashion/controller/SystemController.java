@@ -59,13 +59,4 @@ public class SystemController {
         
         return ApiResult.success("系统状态查询成功", statusInfo);
     }
-
-    /**
-     * 简单的根路径响应
-     */
-    @Operation(summary = "根路径", description = "系统根路径响应")
-    @GetMapping("/")
-    public ApiResult<String> root() {
-        return ApiResult.success("Global Fashion Store API 服务已启动，版本 v1.0.0");
-    }
 }

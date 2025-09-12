@@ -81,9 +81,24 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     void deleteByUserId(Long userId);
     
     /**
+     * 根据用户ID和目标类型删除收藏
+     */
+    void deleteByUserIdAndTargetType(Long userId, Wishlist.TargetType targetType);
+    
+    /**
      * 根据目标类型和目标ID删除相关收藏
      */
     void deleteByTargetTypeAndTargetId(Wishlist.TargetType targetType, Long targetId);
+    
+    /**
+     * 根据用户ID、备注关键字搜索收藏
+     */
+    Page<Wishlist> findByUserIdAndNotesContainingIgnoreCaseOrderByCreatedAtDesc(Long userId, String keyword, Pageable pageable);
+    
+    /**
+     * 根据用户ID、目标类型和目标ID列表查找收藏
+     */
+    List<Wishlist> findByUserIdAndTargetTypeAndTargetIdIn(Long userId, Wishlist.TargetType targetType, List<Long> targetIds);
     
     /**
      * 查找用户的产品收藏
@@ -104,45 +119,32 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     Page<Wishlist> findUserCategoryWishlists(@Param("userId") Long userId, Pageable pageable);
     
     /**
-     * 查找最受欢迎的产品（根据收藏数）
+     * 查找最受欢迎的产品（根据收藏数）- 指定数量
      */
-    @Query("SELECT w.targetId, COUNT(w) as favoriteCount FROM Wishlist w " +
-           "WHERE w.targetType = 'PRODUCT' " +
-           "GROUP BY w.targetId " +
-           "ORDER BY favoriteCount DESC")
-    List<Object[]> findMostFavoriteProducts(Pageable pageable);
+    @Query(value = "SELECT w.target_id, COUNT(w.id) as favorite_count FROM wishlists w " +
+           "WHERE w.target_type = 'PRODUCT' " +
+           "GROUP BY w.target_id " +
+           "ORDER BY favorite_count DESC " +
+           "LIMIT :limit", nativeQuery = true)
+    List<Object[]> findMostFavoriteProducts(@Param("limit") int limit);
     
     /**
-     * 查找最受欢迎的品牌（根据收藏数）
+     * 查找最受欢迎的品牌（根据收藏数）- 指定数量
      */
-    @Query("SELECT w.targetId, COUNT(w) as favoriteCount FROM Wishlist w " +
-           "WHERE w.targetType = 'BRAND' " +
-           "GROUP BY w.targetId " +
-           "ORDER BY favoriteCount DESC")
-    List<Object[]> findMostFavoriteBrands(Pageable pageable);
+    @Query(value = "SELECT w.target_id, COUNT(w.id) as favorite_count FROM wishlists w " +
+           "WHERE w.target_type = 'BRAND' " +
+           "GROUP BY w.target_id " +
+           "ORDER BY favorite_count DESC " +
+           "LIMIT :limit", nativeQuery = true)
+    List<Object[]> findMostFavoriteBrands(@Param("limit") int limit);
     
     /**
-     * 查找最受欢迎的分类（根据收藏数）
+     * 查找最受欢迎的分类（根据收藏数）- 指定数量
      */
-    @Query("SELECT w.targetId, COUNT(w) as favoriteCount FROM Wishlist w " +
-           "WHERE w.targetType = 'CATEGORY' " +
-           "GROUP BY w.targetId " +
-           "ORDER BY favoriteCount DESC")
-    List<Object[]> findMostFavoriteCategories(Pageable pageable);
-    
-    /**
-     * 根据用户ID和收藏备注搜索
-     */
-    @Query("SELECT w FROM Wishlist w WHERE w.userId = :userId AND w.notes LIKE %:keyword% ORDER BY w.createdAt DESC")
-    Page<Wishlist> searchUserWishlistsByNotes(@Param("userId") Long userId, 
-                                             @Param("keyword") String keyword, 
-                                             Pageable pageable);
-    
-    /**
-     * 批量检查用户对多个目标的收藏状态
-     */
-    @Query("SELECT w.targetId FROM Wishlist w WHERE w.userId = :userId AND w.targetType = :targetType AND w.targetId IN :targetIds")
-    List<Long> findFavoriteTargetIds(@Param("userId") Long userId, 
-                                   @Param("targetType") Wishlist.TargetType targetType, 
-                                   @Param("targetIds") List<Long> targetIds);
+    @Query(value = "SELECT w.target_id, COUNT(w.id) as favorite_count FROM wishlists w " +
+           "WHERE w.target_type = 'CATEGORY' " +
+           "GROUP BY w.target_id " +
+           "ORDER BY favorite_count DESC " +
+           "LIMIT :limit", nativeQuery = true)
+    List<Object[]> findMostFavoriteCategories(@Param("limit") int limit);
 }

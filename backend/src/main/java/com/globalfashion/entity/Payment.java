@@ -2,7 +2,9 @@ package com.globalfashion.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
 import com.globalfashion.entity.base.BaseEntity;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -106,7 +108,8 @@ public class Payment extends BaseEntity {
     @Digits(integer = 10, fraction = 2, message = "手续费格式不正确")
     @Column(name = "fee", precision = 12, scale = 2)
     @Schema(description = "支付手续费", example = "1.99")
-    private BigDecimal fee;
+    @Builder.Default
+    private BigDecimal fee = BigDecimal.ZERO;
 
     @Column(name = "is_refundable")
     @Schema(description = "是否可退款", example = "true")

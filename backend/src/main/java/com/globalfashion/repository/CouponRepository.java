@@ -121,4 +121,32 @@ public interface CouponRepository extends JpaRepository<Coupon, Long>, JpaSpecif
            "AND (c.remainingQuantity IS NULL OR c.remainingQuantity > 0)")
     List<Coupon> findByUserRestriction(@Param("restriction") Coupon.UserRestriction restriction, 
                                      @Param("now") LocalDateTime now);
+    
+    /**
+     * 根据多个条件查找优惠券
+     */
+    @Query("SELECT c FROM Coupon c WHERE " +
+           "(:couponType IS NULL OR c.couponType = :couponType) AND " +
+           "(:isActive IS NULL OR c.isActive = :isActive) AND " +
+           "(:name IS NULL OR c.name LIKE %:name%) " +
+           "ORDER BY c.createdAt DESC")
+    Page<Coupon> findByConditions(@Param("couponType") Coupon.CouponType couponType,
+                                 @Param("isActive") Boolean isActive,
+                                 @Param("name") String name,
+                                 Pageable pageable);
+    
+    /**
+     * 查找过期优惠券
+     */
+    @Query("SELECT c FROM Coupon c WHERE c.isActive = true AND c.validTo < :now")
+    List<Coupon> findExpiredCoupons(@Param("now") LocalDateTime now);
+    
+    /**
+     * 根据用户等级查找优惠券
+     */
+    @Query("SELECT c FROM Coupon c WHERE c.isActive = true " +
+           "AND c.validFrom <= :now AND c.validTo >= :now " +
+           "AND (c.minUserLevel IS NULL OR c.minUserLevel <= :userLevel) " +
+           "AND (c.remainingQuantity IS NULL OR c.remainingQuantity > 0)")
+    List<Coupon> findCouponsForUserLevel(@Param("userLevel") Integer userLevel, @Param("now") LocalDateTime now);
 }

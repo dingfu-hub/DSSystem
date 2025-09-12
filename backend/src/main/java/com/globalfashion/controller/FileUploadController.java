@@ -2,6 +2,7 @@ package com.globalfashion.controller;
 
 import java.util.List;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -49,6 +50,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/files")
 @RequiredArgsConstructor
 @Validated
+@ConditionalOnBean(FileUploadService.class)
 @Tag(name = "文件上传管理", description = "文件上传、下载、处理、验证、存储管理等功能")
 public class FileUploadController {
 

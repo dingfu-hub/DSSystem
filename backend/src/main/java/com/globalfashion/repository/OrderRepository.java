@@ -92,9 +92,32 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     long countByOrderStatus(OrderStatus orderStatus);
 
     /**
-     * 统计指定时间范围内的订单数量
+     * 查询指定时间范围内的订单数量
      */
     long countByCreatedAtBetween(LocalDateTime startTime, LocalDateTime endTime);
+    
+    /**
+     * 查找所有订单按创建时间倒序
+     */
+    Page<Order> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    
+    /**
+     * 根据用户ID和支付状态查询总消费金额
+     */
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.userId = :userId AND o.paymentStatus = :paymentStatus")
+    java.math.BigDecimal sumTotalAmountByUserIdAndPaymentStatus(@Param("userId") Long userId, @Param("paymentStatus") PaymentStatus paymentStatus);
+    
+    /**
+     * 查找过期未支付订单
+     */
+    @Query("SELECT o FROM Order o WHERE o.orderStatus = 'PENDING' AND o.paymentStatus = 'PENDING' AND o.createdAt < :cutoffTime")
+    List<Order> findExpiredUnpaidOrders(@Param("cutoffTime") LocalDateTime cutoffTime);
+    
+    /**
+     * 查找指定时间前发货的订单
+     */
+    @Query("SELECT o FROM Order o WHERE o.orderStatus = 'SHIPPED' AND o.shippedAt < :cutoffTime")
+    List<Order> findOrdersShippedBefore(@Param("cutoffTime") LocalDateTime cutoffTime);
 
     /**
      * 查询用户的总消费金额
@@ -112,7 +135,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     /**
      * 查找需要自动确认收货的订单（发货后指定天数未确认收货）
      */
-    @Query("SELECT o FROM Order o WHERE o.orderStatus = 'SHIPPED' AND o.shippedTime < :autoConfirmTime")
+    @Query("SELECT o FROM Order o WHERE o.orderStatus = 'SHIPPED' AND o.shippedAt < :autoConfirmTime")
     List<Order> findOrdersNeedAutoConfirm(@Param("autoConfirmTime") LocalDateTime autoConfirmTime);
 
     /**

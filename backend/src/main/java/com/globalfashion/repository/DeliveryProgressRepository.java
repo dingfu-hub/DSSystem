@@ -24,7 +24,7 @@ public interface DeliveryProgressRepository extends JpaRepository<DeliveryProgre
     /**
      * 按物流订单ID查询配送进度（按时间正序）
      */
-    List<DeliveryProgress> findByLogisticsOrderIdOrderByTimestampAsc(Long logisticsOrderId);
+    List<DeliveryProgress> findByLogisticsOrderIdOrderByProgressTimeAsc(Long logisticsOrderId);
 
     /**
      * 按物流订单ID查询配送进度（按时间倒序）

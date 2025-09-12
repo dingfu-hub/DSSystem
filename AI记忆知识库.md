@@ -1,249 +1,288 @@
-# AI记忆知识库
-## 全球服装鞋类独立站电商系统开发知识集合
-
-本文档包含项目开发过程中积累的所有重要知识和经验，供AI助手参考使用。
+# AI记忆知识库 - 核心版本
+## 全球服装鞋类独立站电商系统 - 关键知识点
 
 ---
 
-## 📋 目录
+## 📖 项目核心信息
 
-1. [项目介绍与架构信息](#项目介绍与架构信息)
-2. [项目规范知识](#项目规范知识)
-3. [项目配置信息](#项目配置信息)
-4. [经验教训总结](#经验教训总结)
+### 技术栈
+- **前端**: Vue 3.3 + TypeScript + Vite 5.0 + TailwindCSS
+- **后端**: Spring Boot 3.2 + Java 17 (现改为 Java 21)
+- **数据库**: H2(开发) / PostgreSQL(生产) + Redis
+- **部署**: Docker + Docker Compose
+
+### 启动命令
+```bash
+# 后端启动
+cd backend && ./mvnw spring-boot:run
+
+# 前端启动
+cd frontend && npm install && npm run dev
+```
 
 ---
 
-## 📖 项目介绍与架构信息
+## 🛠️ 核心开发规范
 
-### 项目概述
-全球服装鞋类独立站是一个企业级跨境电商平台，支持ToB（批发）和ToC（零售）双业务模式，具备多语言、多货币、AI智能推荐、SEO优化等核心功能。项目目标是构建一个高可用、高性能、高用户体验的多语言、多货币独立站。
-
-### 解决的核心用户问题
-- 支持ToB和ToC双业务模式，满足不同客户群体需求
-- 多语言支持（100+语言）和实时汇率更新，提升全球用户体验
-- AI智能推荐和翻译，提升个性化体验和内容本地化
-- SEO优化和静态页面生成，提升搜索引擎可见性和流量
-- 高性能和高安全性，保障高并发访问和数据安全
-
-### 系统功能
-- **核心电商功能**：用户、产品、订单、支付
-- **购物车系统**：购物车管理、购物车项操作、数量更新、清空购物车
-- **地址管理系统**：收货地址CRUD、默认地址设置、地址验证
-- **库存管理系统**：库存扣减、库存预占、库存回滚、库存预警、库存日志
-- **优惠券系统**：多类型优惠券、使用规则、效果分析
-- **SEO优化系统**：静态页面生成、爬虫监控、流量分析
-- **评价系统**：商品评价、图片上传、商家回复
-- **权限管理系统**：角色权限、动态控制、用户管理
-- **AI智能推荐框架**：个性化推荐、A/B测试
-- **搜索引擎系统**：Elasticsearch全文搜索
-- **系统监控**：Prometheus + Grafana可视化监控
-- **物流配送**：配送管理、运费计算、物流跟踪
-- **收藏功能**：心愿单管理、商品收藏
-- **品牌管理**：品牌认证、多语言支持、统计分析
-
-### 系统架构模式
-
-#### 整体架构
-- **前端**：Vue3 + Vite + TailwindCSS，H5优先，静态化渲染
-- **后端**：Spring Boot（模块化单体架构）
-- **数据库**：PostgreSQL（真实数据存储） + Redis（缓存）
-- **搜索**：Elasticsearch
-- **消息队列**：Kafka / RabbitMQ
-- **AI接口**：豆包、DeepSeek、通义千问
-- **部署**：Docker + CI/CD
-
-#### 关键技术决策
-- 使用Spring Boot 3.2构建模块化后端，便于维护和扩展
-- 使用Vue 3.3 + TypeScript构建前端，提升开发效率和可维护性
-- 使用PostgreSQL 15作为主数据库，Redis 7.0作为缓存，Elasticsearch作为搜索引擎
-- 使用Kafka作为消息队列，支持异步处理和解耦
-- 使用Docker和Docker Compose进行容器化部署，支持CI/CD流程
-
-#### 架构模式和设计模式
-- **模块化单体架构**：后端采用模块化设计，便于维护和扩展
-- **前后端分离**：前端通过RESTful API与后端通信
-- **缓存策略**：使用Redis缓存热点数据，提高系统性能
-- **异步处理**：使用Kafka进行异步任务处理，提高系统解耦和吞吐量
-- **微服务化准备**：虽然当前为单体架构，但预留了微服务化扩展能力
-
-### 技术选型详情
-
-#### 前端技术栈
-- **框架**：Vue 3.3 + TypeScript
-- **构建工具**：Vite 5.0
-- **UI框架**：TailwindCSS + HeadlessUI
-- **状态管理**：Pinia
-- **路由**：Vue Router 4
-- **国际化**：Vue I18n
-
-#### 后端技术栈
-- **框架**：Spring Boot 3.2
-- **语言**：Java 17
-- **数据库**：PostgreSQL 15 + Redis 7.0
-- **安全**：Spring Security + JWT
-- **API文档**：OpenAPI 3.0 + Swagger UI
-- **消息队列**：Apache Kafka
-- **搜索**：Elasticsearch
-
-#### 基础设施
-- **容器化**：Docker + Docker Compose
-- **负载均衡**：Nginx
-- **监控**：Prometheus + Grafana
-- **CI/CD**：GitHub Actions
-
-### 开发环境配置
-
-#### 环境要求
-- Java 17+
-- Node.js 18+
-- Docker 24.0+
-- PostgreSQL 15+
-- Redis 7.0+
-
-#### 搭建开发环境
-```bash
-git clone https://github.com/global-fashion/store.git
-cd 电商系统
+### Lombok配置规范(Java 21)
+```xml
+<!-- pom.xml 关键配置 -->
+<dependency>
+    <groupId>org.projectlombok</groupId>
+    <artifactId>lombok</artifactId>
+    <version>1.18.34</version>
+    <scope>provided</scope>  <!-- 必须是provided，不能是optional -->
+</dependency>
 ```
 
-#### 启动基础服务
-```bash
-docker-compose up -d postgres redis elasticsearch kafka
+**重要规则**:
+- @Builder注解的类中，有默认值的字段必须添加@Builder.Default
+- 编译错误: "@Builder will ignore the initializing expression entirely"
+- 解决方案: 添加@Builder.Default注解
+
+### Repository接口规范
+```java
+// 需要动态查询时必须继承JpaSpecificationExecutor
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+}
 ```
-
-#### 初始化数据库
-```bash
-psql -h localhost -U postgres -d global_fashion_store -f scripts/01-database-init.sql
-```
-
-#### 启动后端服务
-```bash
-cd backend
-./mvnw spring-boot:run
-```
-
-#### 启动前端服务
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-#### 构建和测试命令
-- **后端测试**：`cd backend && ./mvnw test`
-- **前端测试**：`cd frontend && npm run test`
-- **E2E测试**：`npm run test:e2e`
-
-#### 部署命令
-- **开发环境**：`docker-compose up -d`
-- **生产环境**：`docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
-
-### 项目目录结构
-- **backend**：Spring Boot后端代码，包含核心业务逻辑、实体、服务、控制器等
-- **frontend**：Vue3前端代码，包含组件、路由、状态管理、API调用等
-- **scripts**：数据库初始化脚本
-- **docker**：Docker配置文件，包括后端和前端的Dockerfile
-- **configs**：配置文件，包括Prometheus、Grafana、Alert规则等
-- **docs**：项目文档，包括架构设计、API文档、开发任务书等
-- **tests**：测试文件，包含后端和前端的单元测试和集成测试
-- **docker-compose.yml**：Docker编排文件，用于启动和管理服务
 
 ---
 
-## 🛠️ 项目规范知识
+## 🚨 关键问题解决方案
 
-### Lombok配置与使用规范
+### Java 21 + Lombok兼容性问题
+**问题**: EntityDtoConverter反射机制失效  
+**根本原因**: Java 21环境下Lombok生成的方法反射访问失败  
+**解决方案**: 重写EntityDtoConverter，使用自定义反射机制
 
-#### 基本配置要求
-1. **VS Code Lombok支持**：
-   - 在settings.json中添加Lombok的javaagent配置
-   - 创建`.vscode/settings.json`、`.vscode/launch.json`、`.vscode/tasks.json`、`.vscode/extensions.json`等配置文件
-   - 创建专用的Lombok问题修复脚本`fix-lombok-vscode.bat`
-   - 创建环境检查脚本`check-vscode-env.bat`
+### 数据库表结构不匹配
+**问题**: Column "AVATAR" not found  
+**解决方案**: 更新schema.sql，添加缺失字段
 
-2. **Maven配置**：
-   - 必须在pom.xml的maven-compiler-plugin配置中添加annotationProcessorPaths节点
-   - 包含Lombok的注解处理器路径
-   - 添加-forceJavacCompilerUse参数，并设置足够的内存参数（如-Xmx1024m）
+### ID生成策略冲突
+**问题**: 主键冲突 "Unique index or primary key violation"  
+**解决方案**: 在data.sql末尾重置AUTO_INCREMENT序列
+```sql
+ALTER TABLE products ALTER COLUMN id RESTART WITH 10;
+```
 
-3. **项目配置文件**：
-   - 创建lombok.config文件
-   - 配置lombok.anyConstructor.addAnnotation = lombok.AllArgsConstructor等参数
-   - 统一控制Lombok的行为，避免不同环境下的行为差异
-
-#### 核心配置原则
-1. **简洁性原则**：避免添加大量JVM参数和编译器配置，只保留必要的参数
-2. **注解处理器配置原则**：只包含必要的注解处理器，避免冲突，确保版本一致性
-3. **进程隔离原则**：必须配置`<fork>true</fork>`，确保编译器在独立进程中运行
-
-#### 问题处理流程
-1. 问题诊断与分析
-2. Lombok版本验证
-3. Maven插件配置检查
-4. 构建工具配置验证
-5. 环境清理与重建
-6. 验证与测试
-
-#### 重要规则
-- **绝对禁止使用手动getter/setter方法**，必须使用Lombok生成
-- **以Maven编译结果为最终标准**，IDE报错可忽略
-- **开发过程中一切以maven编译为准**，IDE的报错可以忽略
-- 严禁因为编译问题而妥协，有问题就"死磕"直到解决为止
-
-### 日志使用规范
-- 使用Lombok的`@Slf4j`注解代替手动创建日志实例
-- 确保日志变量名称为'log'
-- 避免在业务代码中使用log作为其他对象的变量名，会与Logger冲突
-
-### Java工作空间清理规范
-- 当Java语言服务器无法正确识别类文件时，需要执行`Java: Clean Workspace`命令
-
-### Lombok @Builder与默认值配置规范（重要更新）
-
-#### 核心规范（强制执行）
-1. **@Builder.Default强制要求**：
-   - 任何使用@Builder注解的类中，所有有默认值的字段都必须添加@Builder.Default注解
-   - 包括但不限于：Boolean、Integer、String、枚举类型的默认值字段
-   - 违反此规范将导致编译错误："@Builder will ignore the initializing expression entirely"
-
-2. **Repository接口设计规范**：
-   - 需要动态查询的Repository必须继承JpaSpecificationExecutor接口
-   - 格式：`extends JpaRepository<Entity, Long>, JpaSpecificationExecutor<Entity>`
-   - 否则无法使用findAll(Specification, Pageable)方法
-
-3. **编译验证强制要求**：
-   - 每次添加@Builder注解后必须立即编译验证
-   - 发现编译错误必须立即修复，不得继续开发新功能
-   - 严格按照记忆中的经验教训执行，避免重复犯错
-
-#### 常见错误模式识别
-- 错误信息："@Builder will ignore the initializing expression entirely"
-- 解决方案：为所有默认值字段添加@Builder.Default注解
-- 错误信息："找不到findAll(Specification<T>,Pageable)方法"
-- 解决方案：Repository接口继承JpaSpecificationExecutor<T>
-
-#### 预防措施检查清单
-- [ ] 检查所有@Builder注解的类
-- [ ] 识别所有有默认值的字段
-- [ ] 为默认值字段添加@Builder.Default注解
-- [ ] 检查Repository接口是否继承JpaSpecificationExecutor
-- [ ] 编译验证无错误
-- [ ] 记录到记忆系统和知识库
-- 选择`Restart and delete`选项，以强制重新构建项目索引
-- 完成功能开发后也需要执行此操作，以确保VS Code正确识别代码变化
+### Spring Boot路径映射冲突
+**问题**: "Ambiguous mapping"  
+**解决方案**: 确保每个URL路径只有一个处理方法
 
 ---
 
-## 💾 项目配置信息
+## 🔧 常见编译错误
 
-### IDE配置信息
-- **VS Code、IntelliJ IDEA等IDE在修改Java文件时会自动创建.java.bak备份文件**
-- 这是正常的IDE行为，不需要特别处理
+### 错误1: @Builder.Default缺失
+```java
+// 错误写法
+@Builder
+public class User {
+    private Boolean isActive = true;  // 编译错误
+}
+
+// 正确写法
+@Builder
+public class User {
+    @Builder.Default
+    private Boolean isActive = true;  // 正确
+}
+```
+
+### 错误2: Repository方法缺失
+```java
+// 错误：缺少JpaSpecificationExecutor
+public interface UserRepository extends JpaRepository<User, Long> {}
+
+// 正确：添加JpaSpecificationExecutor
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {}
+```
+
+### 错误3: Stream API兼容性
+```java
+// 可能不兼容
+list.stream().toList();
+
+// 兼容写法
+list.stream().collect(Collectors.toList());
+```
+
+---
+
+## ✅ 开发检查清单
+
+### 每次添加实体类后:
+- [ ] 检查@Builder注解的默认值字段是否有@Builder.Default
+- [ ] Repository是否继承JpaSpecificationExecutor(如需动态查询)
+- [ ] 立即执行 `mvn clean compile` 验证
+
+### 每次修改代码后:
+- [ ] 避免重复的URL映射路径
+- [ ] 检查import语句是否使用正确的包
+- [ ] 使用兼容的Stream API方法
+
+### 编译失败时优先检查:
+1. Lombok配置是否正确(scope=provided)
+2. @Builder.Default是否遗漏
+3. Repository接口是否完整
+4. 是否有路径映射冲突
+5. Java版本是否匹配(当前Java 21)
+
+---
+
+## 🎯 成功经验
+
+### 问题解决策略
+1. **环境问题优先**: 先检查Java版本、依赖配置
+2. **编译验证习惯**: 每个模块完成后立即编译
+3. **系统性修复**: 同类问题一次性解决
+4. **缓存清理**: 遇到依赖问题先清理target目录
+
+### 避免重复犯错
+- 严格执行记忆中的规范，不能存在侥幸心理
+- 编译错误绝对优先处理，不得继续开发
+- 以Maven编译结果为准，IDE错误可忽略
+- 临时调试代码必须及时清理
+
+---
+
+**文档版本**: v6.0 (整合经验版)  
+**最后更新**: 2025-09-10  
+**适用范围**: 全球服装鞋类独立站电商系统
 
 ---
 
 ## 📚 经验教训总结
+
+### 💡 测试文档整理与管理规范经验（2025年9月10日）
+
+#### 问题现象描述
+测试用例文档过多、冗余、结构混乱：
+1. 有9个测试文档，内容重复度高
+2. 多个版本的API测试文档并存
+3. 缺乏清晰的主文档和优先级划分
+4. 信息分散，难以快速获取关键信息
+
+#### 根本原因分析
+1. **文档版本管理不当**：创建了多个修正版本但未及时清理旧版本
+2. **文档结构设计缺陷**：没有明确的主次关系和引用体系
+3. **信息组织方式不合理**：重要信息分散在多个文档中
+4. **缺乏文档管理规范**：没有统一的文档命名和组织标准，禁止生成新的文档，如有需要请经过开发者同意后再新建
+
+#### 解决方案记录
+1. **创建统一主文档**：`电商系统测试用例.md`作为唯一入口
+2. **删除冗余文档**：删除5个重复/过时的文档
+3. **建立层次结构**：主文档 + 详细版附录文档
+4. **信息精简整合**：保留核心信息，去除冗余描述
+5. **优先级明确标注**：高中低优先级清晰分类
+
+#### 文档结构优化
+**整理前 (9个文档)**：
+- 3个API测试用例文档(重复)
+- 2个执行报告文档(冗余)
+- 1个总览文档(信息分散)
+- 其他附录文档
+
+**整理后 (5个文档)**：
+- `电商系统测试用例.md` - 主文档 (8.5KB)
+- `1-前台系统测试用例.md` - 详细版附录
+- `2-后台管理系统测试用例.md` - 详细版附录  
+- `3-API接口测试用例-完整版.md` - 详细版附录
+- `4-性能与安全测试用例.md` - 详细版附录
+
+#### 预防措施制定
+1. **文档命名规范**：主文档命名要简洁明了，附录文档加"详细版"标识
+2. **版本控制规范**：不保留多个修正版本，及时清理过时文档
+3. **内容组织原则**：主文档包含概览和核心信息，详细内容放附录
+4. **定期整理机制**：每次重大更新后检查文档结构，清理冗余
+
+#### 经验教训提炼
+1. **简洁性原则**：用户首先需要的是概览和关键信息，不是详细细节
+2. **层次化组织**：建立主文档-附录文档的清晰层次关系
+3. **实时清理**：创建新版本时立即删除旧版本，避免累积
+4. **用户导向**：以用户使用便利性为核心组织文档结构
+
+#### 检查清单
+- [ ] 是否有唯一的主入口文档？
+- [ ] 是否存在内容重复的文档？
+- [ ] 文档命名是否清晰明确？
+- [ ] 优先级是否明确标注？
+- [ ] 是否有过时的版本文档？
+- [ ] 文档大小是否合理(主文档<10KB)？
+
+### ⭐ 重大发现：Lombok配置问题的根本原因与解决方案（2025年9月10日）
+
+#### 问题现象描述
+- **现象**：大量编译错误，显示找不到getter/setter方法
+- **视觉表现**：80+个Lombok编译错误，包括缺失的getter/setter方法、Logger变量未定义、Builder方法缺失
+- **错误诊断**：初期误认为Lombok注解失效问题，采取了错误的解决方案（删除并重写代码）
+
+#### 根本原因分析
+**真正的问题是Lombok配置错误，不是注解问题！**
+
+1. **scope配置错误**：
+   - 错误配置：`<optional>true</optional>`
+   - 正确配置：`<scope>provided</scope>`
+   - 这是Lombok官网明确要求的标准配置
+
+2. **版本过旧**：
+   - 旧版本：1.18.36
+   - 新版本：1.18.40（官网推荐的最新稳定版）
+
+#### 解决方案记录
+**正确的修复步骤**：
+1. 查阅Lombok官网(https://projectlombok.org/setup/maven)获取标准配置
+2. 修改pom.xml中的依赖配置：
+   ```xml
+   <dependency>
+       <groupId>org.projectlombok</groupId>
+       <artifactId>lombok</artifactId>
+       <version>1.18.40</version>
+       <scope>provided</scope>  <!-- 关键修改 -->
+   </dependency>
+   ```
+3. 清理并重新编译：`mvn clean compile`
+
+#### 成功验证结果
+- ✅ Lombok正常工作并生成getter/setter方法
+- ✅ 编译错误从大量缺失方法变成具体的Repository方法缺失
+- ✅ 验证成功：编译器可以识别Lombok生成的方法
+- ✅ Maven下载了新版本Lombok 1.18.40
+
+#### 预防措施制定
+1. **严格遵循Lombok官网标准**：
+   - 绝不随意修改scope配置
+   - 使用官网最新推荐版本
+   - 定期检查官网更新
+
+2. **问题诊断清单**：
+   - ✅ 检查scope是否为provided（不是optional）
+   - ✅ 检查版本是否为最新稳定版本
+   - ✅ 检查是否配置了注解处理器路径
+   - ✅ 确认JDK版本兼容性
+
+3. **禁止错误做法**：
+   - ❌ 绝对禁止在找不到原因时擅自删除并重写代码
+   - ❌ 不能因为编译问题而简化业务逻辑
+   - ❌ 必须先检查配置问题，再考虑代码问题
+
+#### 经验教训提炼
+1. **最重要的教训**：始终以官网标准为准，不要随意修改配置
+2. **问题诊断顺序**：配置问题 > 环境问题 > 代码问题
+3. **验证方法**：通过编译错误的变化来验证修复效果
+4. **修复策略**：逐步修复，先解决根本问题，再处理细节问题
+
+#### 检查清单创建
+**Lombok配置检查清单**：
+- [ ] scope配置为`provided`
+- [ ] 使用官网最新稳定版本
+- [ ] 配置了注解处理器路径
+- [ ] maven-compiler-plugin版本兼容
+- [ ] JDK版本支持
+
+---
 
 ### 编译错误预防与处理规范
 
@@ -544,6 +583,203 @@ import com.globalfashion.common.exception.DataNotFoundException; // Common
 3. **教训意义**：这次问题提醒我必须更加严格地执行既定规范
 
 这次问题虽然最终解决，但暴露了工作流程中的严重不足。必须加强规范执行力度，确保类似问题不再发生。
+
+---
+
+### Spring Boot路径映射冲突问题解决经验总结（2025-09-10新增）
+
+#### 问题现象描述
+Spring Boot启动失败，错误信息："Ambiguous mapping. Cannot map 'testController' method com.globalfashion.TestController#health() to {GET [/api/health]}: There is already 'healthController' bean method com.globalfashion.controller.HealthController#health() mapped."
+两个不同的控制器方法映射到同一个URL路径。
+
+#### 根本原因分析
+1. **直接原因**：GlobalFashionApplication.java中的TestController#health()方法与HealthController#health()方法都映射到/api/health路径
+2. **深层原因**：在调试过程中在主类文件中添加了临时的TestController，但没有及时清理
+3. **技术原因**：Spring MVC要求每个URL路径只能有一个唯一的处理方法
+
+#### 解决方案记录
+从 GlobalFashionApplication.java 中删除冲突的 TestController 类，保持主类文件的简洁性，只保留@SpringBootApplication注解和main方法。
+
+#### 预防措施制定
+1. **主类文件纯净性原则**：@SpringBootApplication主类文件应该只包含启动逻辑，不应包含业务控制器
+2. **临时调试代码清理规范**：调试过程中添加的临时控制器必须及时清理
+3. **路径映射检查**：定期检查项目中是否存在重复的URL路径映射
+4. **分离关注点**：控制器代码应该放在专门的controller包中，不要与主类混合
+
+#### 经验教训提炼
+- 路径映射唯一性原则：Spring Boot中每个URL路径只能有一个处理方法
+- 主类职责单一：@SpringBootApplication类应该只负责应用启动，不应包含业务逻辑
+- 错误信息准确性：Spring的错误信息非常明确，直接指出了冲突的类和方法
+- 代码组织重要性：临时调试代码不应该留在生产代码中
+
+#### 技术规范强化
+- 主类设计原则：GlobalFashionApplication类只应包含main方法和必要的配置注解
+- 控制器分离原则：所有@RestController类都应该放在controller包中
+- URL映射管理：建立URL路径映射的统一管理和检查机制
+- 临时代码管理：调试完成后必须立即清理临时添加的控制器代码
+
+---
+
+### Spring Boot多主类冲突问题解决经验总结（2025-09-10新增）
+
+#### 问题现象描述
+Maven构建失败，错误信息："Unable to find a single main class from the following candidates [com.globalfashion.GlobalFashionApplication, com.globalfashion.TestApplication]"
+Spring Boot Maven插件无法确定使用哪个主类进行打包。
+
+#### 根本原因分析
+1. **直接原因**：项目中存在两个带有@SpringBootApplication注解的主类
+2. **深层原因**：在调试过程中创建了TestApplication测试类，但没有及时清理
+3. **技术原因**：Spring Boot Maven插件的repackage目标需要唯一的主类来创建可执行jar
+
+#### 解决方案记录
+1. **方案1（推荐）**：删除多余的测试主类TestApplication.java
+2. **方案2（备选）**：在pom.xml的spring-boot-maven-plugin中明确指定mainClass配置
+
+#### 预防措施制定
+1. **临时测试类清理规范**：调试完成后立即删除临时创建的测试主类
+2. **项目结构检查**：定期检查src/main/java中是否存在多个@SpringBootApplication注解的类
+3. **构建验证习惯**：每次添加新的带有主方法的类后，立即进行Maven打包验证
+
+#### 经验教训提炼
+- Spring Boot项目中只能有一个主类：多个@SpringBootApplication会导致Maven插件confusion
+- 测试代码应该放在适当位置：临时测试类不应该放在main包下
+- 问题出现时的系统性分析：错误信息已经明确指出了冲突的类名
+- 清理工作的重要性：调试过程中创建的临时文件必须及时清理
+
+#### 技术规范强化
+- 主类唯一性原则：Spring Boot项目中必须确保只有一个@SpringBootApplication注解的类
+- 测试代码管理：临时测试代码应该放在test目录或及时删除
+- 构建配置明确性：如果确实需要多个主类，必须在pom.xml中明确指定mainClass
+
+---
+
+### Spring Boot编译错误批量修复经验总结（2025-09-10新增）
+
+#### 问题现象描述
+用户遇到21个编译错误，主要分为两类：
+- 8个Lombok @Builder.Default缺失错误：涉及LogisticsOrder、Permission、Review、Order、Coupon、Role等实体类
+- 13个Selenium依赖缺失错误：CrawlerServiceImpl中所有WebDriver相关的导入和使用都找不到类
+
+#### 根本原因分析
+1. **主要原因**：开发过程中为实体类添加@Builder注解时，忘记为有默认值的字段添加@Builder.Default注解
+2. **次要原因**：pom.xml中Selenium依赖被注释掉，但代码中仍在使用
+3. **深层原因**：未严格执行Lombok配置规范，违反了记忆中的"@Builder.Default强制要求"
+
+#### 解决方案记录
+1. **系统性修复@Builder.Default问题**：
+   - LogisticsOrder.java: 为deliveryStatus添加@Builder.Default
+   - Permission.java: 为permissionType添加@Builder.Default
+   - Review.java: 为reviewStatus添加@Builder.Default
+   - Order.java: 为orderStatus和paymentStatus添加@Builder.Default
+   - Coupon.java: 为applicableScope和userRestriction添加@Builder.Default
+   - Role.java: 为roleType添加@Builder.Default
+
+2. **恢复Selenium依赖**：取消pom.xml中selenium-java、selenium-chrome-driver、webdrivermanager的注释
+
+3. **批量修复策略**：按文件逐一修复，确保每个修改都精确定位
+
+#### 预防措施制定
+1. **强制检查清单**：每次添加@Builder注解后，必须检查所有有默认值的字段是否添加@Builder.Default
+2. **依赖管理规范**：修改依赖时必须同时检查相关代码的使用情况
+3. **编译验证习惯**：每次代码修改后立即进行编译验证
+
+#### 经验教训提炼
+- Lombok @Builder规范必须严格执行：任何有默认值的字段都必须添加@Builder.Default注解
+- 批量错误处理策略：相同类型的错误应该系统性解决，不要逐一处理
+- 依赖与代码一致性原则：代码使用的依赖必须在pom.xml中正确配置
+
+#### 技术规范强化
+- @Builder.Default是强制要求，不是可选项
+- 编译错误绝对优先处理，不得继续开发新功能
+- 记忆中的规范必须严格执行，不能存在侥幸心理
+
+---
+
+### Spring Boot静态资源访问错误解决方案深度总结 (2025-09-10新增)
+
+#### 问题现象描述
+Spring Boot应用运行时出现静态资源访问错误：`NoResourceFoundException: No static resource .`，当用户访问根路径(`/`)时触发，导致500错误响应。错误信息显示系统将根路径请求错误地当作静态资源请求处理。
+
+#### 根本原因分析
+1. **主要原因**：Spring Boot将根路径请求错误地作为静态资源请求处理，而不是控制器请求
+2. **配置问题**：Web MVC配置缺少静态资源路径配置，导致静态资源处理优先级错乱
+3. **控制器映射问题**：SystemController中的根路径映射实际路径为`/api/system/`而非`/`，没有真正的根路径控制器
+4. **application.yml配置缺失**：缺少Spring MVC和静态资源的明确配置
+
+#### 解决方案记录
+1. **创建专用根路径控制器(RootController.java)**：
+   ```java
+   @RestController
+   public class RootController {
+       @GetMapping("/")
+       public ApiResult<String> welcome() {
+           return ApiResult.success("欢迎访问全球服装鞋类独立站", 
+               "Global Fashion Store API 服务已启动，版本 v1.0.0 🎉");
+       }
+   }
+   ```
+
+2. **完善WebMvcConfig静态资源配置**：
+   ```java
+   @Override
+   public void addResourceHandlers(ResourceHandlerRegistry registry) {
+       registry.addResourceHandler("/static/**")
+               .addResourceLocations("classpath:/static/");
+       registry.addResourceHandler("/public/**")
+               .addResourceLocations("classpath:/public/");
+       registry.addResourceHandler("/webjars/**")
+               .addResourceLocations("classpath:/META-INF/resources/webjars/");
+   }
+   ```
+
+3. **优化application.yml配置**：
+   ```yaml
+   spring:
+     mvc:
+       throw-exception-if-no-handler-found: true
+       static-path-pattern: /static/**
+     web:
+       resources:
+         static-locations: classpath:/static/,classpath:/public/
+         add-mappings: true
+   ```
+
+4. **清理冲突的控制器映射**：从SystemController中移除错误的根路径映射，避免路径冲突
+
+#### 预防措施制定
+1. **路径映射规范检查**：
+   - 确保每个URL路径只有一个唯一的处理方法
+   - 明确区分静态资源路径和API路径
+   - 根路径必须有明确的控制器处理
+
+2. **配置完整性验证**：
+   - WebMvcConfig必须包含完整的静态资源配置
+   - application.yml中应明确配置MVC和资源处理规则
+   - 定期检查Spring Security配置中的路径许可
+
+3. **开发阶段检查清单**：
+   - ✅ 验证根路径访问正常
+   - ✅ 检查静态资源路径配置
+   - ✅ 确认控制器映射无冲突
+   - ✅ 测试常用API端点可访问性
+
+#### 经验教训提炼
+1. **路径优先级理解**：Spring Boot中静态资源处理和控制器映射有严格的优先级规则
+2. **配置系统性**：Web配置需要在WebMvcConfig、application.yml、SecurityConfig中协调一致
+3. **错误诊断方法**：通过错误堆栈信息可以准确定位是静态资源问题还是控制器问题
+4. **测试验证重要性**：每次配置修改后都应该立即测试根路径访问
+
+#### 成功验证标准
+- 访问`http://localhost:8081/`返回正常的JSON响应而非500错误
+- 系统日志中不再出现NoResourceFoundException
+- 静态资源路径(`/static/**`, `/public/**`)可正常访问
+- API接口路径(`/api/**`)功能正常
+
+#### 重要技术规范
+1. **根路径控制器设计原则**：每个Spring Boot应用都应该有明确的根路径处理控制器
+2. **静态资源配置标准**：必须在WebMvcConfig中明确配置所有静态资源路径
+3. **路径冲突避免机制**：开发过程中必须检查控制器映射路径的唯一性
+4. **配置一致性要求**：WebMvc、Security、application.yml中的路径配置必须协调一致
 
 ---
 

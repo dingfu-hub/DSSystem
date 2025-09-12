@@ -1,6 +1,5 @@
 package com.globalfashion.repository;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,10 +57,8 @@ public interface LogisticsProviderRepository extends JpaRepository<LogisticsProv
     long countByIsActiveTrue();
 
     /**
-     * 根据目的地、重量和需求查找推荐物流公司
+     * 根据状态查找推荐物流公司（按优先级排序）
      */
     @Query("SELECT p FROM LogisticsProvider p WHERE p.isActive = :isActive ORDER BY p.priority ASC LIMIT 5")
-    List<LogisticsProvider> findRecommendedProviders(@Param("destination") String destination, 
-                                                     @Param("weight") BigDecimal weight, 
-                                                     @Param("isActive") boolean isActive);
+    List<LogisticsProvider> findRecommendedProviders(@Param("isActive") boolean isActive);
 }

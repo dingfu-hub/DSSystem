@@ -109,13 +109,13 @@ public class OrderResponse extends BaseDTO {
     private String trackingNumber;
 
     @Schema(description = "发货时间")
-    private LocalDateTime shippedTime;
+    private LocalDateTime shippedAt;
 
     @Schema(description = "签收时间")
-    private LocalDateTime deliveredTime;
+    private LocalDateTime deliveredAt;
 
     @Schema(description = "取消时间")
-    private LocalDateTime cancelledTime;
+    private LocalDateTime cancelledAt;
 
     @Schema(description = "取消原因")
     private String cancelReason;

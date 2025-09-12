@@ -8,6 +8,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -38,6 +41,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class Recommendation extends BaseEntity {
+
+    /**
+     * 主键ID
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
 
     /**
      * 推荐算法类型枚举
@@ -107,7 +118,7 @@ public class Recommendation extends BaseEntity {
     /**
      * 推荐得分 (0.0 - 1.0)
      */
-    @Column(name = "score", nullable = false, precision = 5, scale = 4)
+    @Column(name = "score", nullable = false)
     private Double score;
 
     /**
@@ -119,8 +130,8 @@ public class Recommendation extends BaseEntity {
     /**
      * 是否已被点击
      */
-    @Column(name = "is_clicked", nullable = false)
     @Builder.Default
+    @Column(name = "is_clicked", nullable = false)
     private Boolean isClicked = false;
 
     /**
@@ -132,8 +143,8 @@ public class Recommendation extends BaseEntity {
     /**
      * 是否已转化（购买）
      */
-    @Column(name = "is_converted", nullable = false)
     @Builder.Default
+    @Column(name = "is_converted", nullable = false)
     private Boolean isConverted = false;
 
     /**

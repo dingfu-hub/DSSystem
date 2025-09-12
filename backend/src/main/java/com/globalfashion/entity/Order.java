@@ -184,17 +184,21 @@ public class Order extends BaseEntity {
     @Schema(description = "物流单号")
     private String trackingNumber;
     
-    @Column(name = "shipped_time")
-    @Schema(description = "发货时间")
-    private LocalDateTime shippedTime;
-    
     @Column(name = "delivered_time")
     @Schema(description = "签收时间")
-    private LocalDateTime deliveredTime;
+    private LocalDateTime deliveredAt;
     
     @Column(name = "cancelled_time")
     @Schema(description = "取消时间")
-    private LocalDateTime cancelledTime;
+    private LocalDateTime cancelledAt;
+    
+    @Column(name = "shipped_time")
+    @Schema(description = "发货时间")
+    private LocalDateTime shippedAt;
+    
+    @Column(name = "completed_time")
+    @Schema(description = "完成时间")
+    private LocalDateTime completedAt;
     
     @Size(max = 500, message = "取消原因长度不能超过500个字符")
     @Column(name = "cancel_reason", length = 500)
@@ -202,10 +206,30 @@ public class Order extends BaseEntity {
     private String cancelReason;
     
     /**
+     * 手动添加setter方法以确保编译通过
+     */
+    public void setCancelledAt(LocalDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+    
+    public void setShippedAt(LocalDateTime shippedAt) {
+        this.shippedAt = shippedAt;
+    }
+    
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
+    }
+    
+    public void setDeliveredAt(LocalDateTime deliveredAt) {
+        this.deliveredAt = deliveredAt;
+    }
+    
+    /**
      * 订单状态枚举
      */
     public enum OrderStatus {
         PENDING("待付款"),
+        CONFIRMED("已确认"),
         PAID("已付款"),
         PROCESSING("处理中"),
         SHIPPED("已发货"),

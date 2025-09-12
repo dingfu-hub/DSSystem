@@ -12,14 +12,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.globalfashion.entity.Order;
+import com.globalfashion.common.exception.BusinessException;
+import com.globalfashion.common.exception.DataNotFoundException;
 import com.globalfashion.entity.Payment;
 import com.globalfashion.entity.Payment.PaymentStatus;
 import com.globalfashion.entity.PaymentTransaction;
 import com.globalfashion.entity.PaymentTransaction.TransactionStatus;
 import com.globalfashion.entity.PaymentTransaction.TransactionType;
-import com.globalfashion.common.exception.BusinessException;
-import com.globalfashion.common.exception.DataNotFoundException;
 import com.globalfashion.repository.OrderRepository;
 import com.globalfashion.repository.PaymentRepository;
 import com.globalfashion.repository.PaymentTransactionRepository;
@@ -45,28 +44,45 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Payment createPayment(Long orderId, String paymentMethod, BigDecimal amount, String currency) {
-        // 验证订单是否存在
-        Order order = orderRepository.findById(orderId)
+        // 验证订单是否存在且状态正确
+        var order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new DataNotFoundException("订单不存在"));
+
+        if (order.getOrderStatus() != com.globalfashion.entity.Order.OrderStatus.PENDING) {
+            throw new BusinessException("订单状态不正确，无法创建支付");
+        }
+
+        // 验证支付金额是否与订单金额一致
+        if (amount.compareTo(order.getTotalAmount()) != 0) {
+            throw new BusinessException("支付金额与订单金额不一致");
+        }
 
         // 检查是否已存在支付记录
         if (paymentRepository.existsByOrderId(orderId)) {
             throw new BusinessException("订单已存在支付记录");
         }
 
-        // 创建支付记录 - 使用分步调用避免链式调用问题
-        Payment payment = new Payment();
-        payment.setOrderId(orderId);
-        payment.setPaymentMethod(paymentMethod);
-        payment.setAmount(amount);
-        payment.setCurrency(currency);
-        payment.setStatus(PaymentStatus.PENDING);
-        payment.setIsRefundable(true);
-        payment.setExpiredAt(LocalDateTime.now().plusMinutes(30)); // 30分钟过期
-
         // 计算手续费
         BigDecimal fee = calculatePaymentFee(amount, paymentMethod);
-        payment.setFee(fee);
+        System.out.println("DEBUG: 计算的手续费: " + fee);
+
+        // 使用Builder模式创建支付记录
+        Payment payment;
+        try {
+            payment = Payment.builder()
+                    .orderId(orderId)
+                    .paymentMethod(paymentMethod)
+                    .amount(amount)
+                    .currency(currency)
+                    .status(PaymentStatus.PENDING)
+                    .fee(fee)
+                    .expiredAt(LocalDateTime.now().plusMinutes(30)) // 30分钟过期
+                    .build();
+            System.out.println("DEBUG: Payment对象创建成功");
+        } catch (Exception e) {
+            System.out.println("DEBUG: Payment对象创建失败: " + e.getMessage());
+            throw e;
+        }
 
         return paymentRepository.save(payment);
     }
@@ -214,7 +230,7 @@ public class PaymentServiceImpl implements PaymentService {
                 feeRate = new BigDecimal("0.01"); // 默认1%
         }
 
-        return amount.multiply(feeRate);
+        return amount.multiply(feeRate).setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
     @Override

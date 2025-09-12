@@ -65,10 +65,10 @@ public class Permission extends BaseEntity {
     @Schema(description = "权限描述")
     private String description;
     
-    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "permission_type", nullable = false, length = 20)
     @Schema(description = "权限类型")
+    @Builder.Default
     private PermissionType permissionType = PermissionType.OPERATION;
     
     @Enumerated(EnumType.STRING)

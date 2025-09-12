@@ -49,6 +49,10 @@ public class ProductUpdateRequest {
     @Schema(description = "库存数量", example = "100")
     private Integer stockQuantity;
 
+    @Size(max = 50, message = "SKU长度不能超过50个字符")
+    @Schema(description = "产品SKU", example = "SHOE-001")
+    private String sku;
+
     @Schema(description = "分类ID", example = "1")
     private Long categoryId;
 
